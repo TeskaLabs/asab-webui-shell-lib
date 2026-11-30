@@ -155,7 +155,10 @@ export default class I18nService extends Service {
 			const ASABLibraryAPI = this.App.axiosCreate('asab-library');
 			const response = await ASABLibraryAPI.get(
 				`/library/item/Localization/${language}.json`,
-				{ params: { tenant: currentTenant } }
+				{
+					params: { tenant: currentTenant },
+					timeout: 10000, // Bound the wait so a hung Library connection cannot stall splash / language switch
+				}
 			);
 
 			const data = response.data;
