@@ -158,6 +158,9 @@ export default class I18nService extends Service {
 				{
 					params: { tenant: currentTenant },
 					timeout: 10000, // Bound the wait so a hung Library connection cannot stall splash / language switch
+					headers: {
+						'X-Networking-Indicator': 'off',
+					},
 				}
 			);
 
