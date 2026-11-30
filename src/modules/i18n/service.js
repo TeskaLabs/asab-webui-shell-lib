@@ -138,10 +138,12 @@ export default class I18nService extends Service {
 
 		Override rules (Library wins over app locales):
 			1. Nested path: same shape as locale JSON, overrides that path only
-			   { "Sidebar": { "Collapse": "Coll" } } >> Sidebar|Library
+			   { "Sidebar": { "Collapse": "Coll" } } >> Sidebar|Collapse
 			2. Flat string: overrides every matching string leaf in the bundle
-			   { "Collapse": "Coll" } >> Sidebar|Collapse, App1|Collapse, App2|Collapse, ...
+			   { "Collapse": "Coll" } >> Sidebar|Collapse, App1|Collapse, ...
 			3. If both apply to the same key then the nested path wins
+			   Flat strings are applied only in pass 1 (never re-merged in pass 2),
+			   so they cannot replace an existing object branch (e.g. Sidebar).
 
 		Runs automatically:
 			- on app init for the current language
@@ -182,19 +184,42 @@ export default class I18nService extends Service {
 			const defaultNS = i18n.options.defaultNS;
 			const namespace = Array.isArray(defaultNS) ? defaultNS[0] : (defaultNS || 'translation');
 
-			// 1. Global overrides: top-level string keys → every matching string leaf
-			//    (read-only walk, sparse patch; skipped when there are no flat string keys)
+			// 1. Flat string overrides: every matching string leaf (only place flats are applied)
 			const patch = buildGlobalOverridesPatch(i18n.getResourceBundle(language, namespace), data);
 			if (patch !== null) {
 				i18n.addResourceBundle(language, namespace, patch, true, true, { silent: true, skipCopy: true });
 			}
 
-			// 2. Native deep+overwrite merge; nested paths / top-level keys applied last so they win
-			i18n.addResourceBundle(language, namespace, data, true, true, { skipCopy: true });
+			// 2. Nested path overrides only: exclude flat strings so i18next overwrite cannot replace an object branch with a string
+			const nested = pickNestedLibraryEntries(data);
+			if (nested !== null) {
+				i18n.addResourceBundle(language, namespace, nested, true, true, { skipCopy: true });
+			}
 		} catch (_) {
 			// Ignore errors as it does not need to be thrown
 		}
 	}
+}
+
+/*
+	Top-level non-string entries from the Library file (path-shaped overrides).
+	Flat strings are excluded
+*/
+function pickNestedLibraryEntries(library) {
+	let nested = null;
+
+	for (const key of Object.keys(library)) {
+		const value = library[key];
+		if (typeof value === 'string') {
+			continue;
+		}
+		if (nested === null) {
+			nested = {};
+		}
+		nested[key] = value;
+	}
+
+	return nested;
 }
 
 /*
