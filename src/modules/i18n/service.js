@@ -45,6 +45,15 @@ export default class I18nService extends Service {
 			escape: escapeHtmlMinimal,
 		};
 
+		// Re-render when Library overrides land via addResourceBundle (store "added").
+		// Default bindI18nStore is empty, so languageChanged alone would leave stale app strings
+		// until the next unrelated render after an async Library load.
+		config.react = {
+			...(config.react || {}),
+			bindI18n: config.react?.bindI18n ?? 'languageChanged',
+			bindI18nStore: config.react?.bindI18nStore || 'added removed',
+		};
+
 		this.Sources.push(async (language, namespace) => {
 			// This will load locales from the shell application `public/locales` folder
 			const response = await Axios.get(`locales/${language}/${namespace}.json`);
