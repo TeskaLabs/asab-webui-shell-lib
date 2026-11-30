@@ -95,6 +95,15 @@ export default class I18nService extends Service {
 	async initialize() {
 		await this.i18n
 		await i18n.reloadResources();
+
+		// Load Library pack for the current language (overrides app locales).
+		await this.loadLibraryLocalization(i18n.language);
+
+		// Subscribe after the initial load so dropdown changes reload the pack once
+		i18n.on('languageChanged', async (language) => {
+			await this.loadLibraryLocalization(language);
+		});
+
 		this.App.removeSplashScreenRequestor(this);
 	}
 
@@ -149,4 +158,130 @@ export default class I18nService extends Service {
 			}
 		});
 	}
+
+	/*
+		Loads one combined localization file per language from Library
+
+		All available translations are merged and the priority/precedence (when there are duplicate keys) is the following:
+			1. Library
+			2. Microfrontend (src/locales)
+			3. Container (public/locales)
+
+		Library layout:
+			Localization/
+				en.json
+				cs.json
+				pl.json
+				...
+
+		Override rules (Library wins over app locales):
+			1. Nested path: same shape as locale JSON, overrides that path only
+			   { "Sidebar": { "Collapse": "Coll" } } >> Sidebar|Library
+			2. Flat string: overrides every matching string leaf in the bundle
+			   { "Collapse": "Coll" } >> Sidebar|Collapse, App1|Collapse, App2|Collapse, ...
+			3. If both apply to the same key then the nested path wins
+
+		Runs automatically:
+			- on app init for the current language
+			- on every language change (dropdown) for the selected language
+			→ GET /library/item/Localization/{language}.json
+	*/
+	async loadLibraryLocalization(language) {
+		if (!language) {
+			return;
+		}
+
+		const tenantService = this.App.Services.TenantService;
+		const currentTenant = tenantService?.getCurrentTenant();
+		if (!currentTenant) {
+			console.warn('Tenant not available, skipping import of localization from Library.');
+			return;
+		}
+
+		try {
+			const ASABLibraryAPI = this.App.axiosCreate('asab-library');
+			const response = await ASABLibraryAPI.get(
+				`/library/item/Localization/${language}.json`,
+				{ params: { tenant: currentTenant } }
+			);
+
+			const data = response.data;
+			if (!data || typeof data !== 'object' || Array.isArray(data)) {
+				return;
+			}
+
+			// Translations from Library have the highest priority
+			const defaultNS = i18n.options.defaultNS;
+			const namespace = Array.isArray(defaultNS) ? defaultNS[0] : (defaultNS || 'translation');
+
+			// 1. Global overrides: top-level string keys → every matching string leaf
+			//    (read-only walk, sparse patch; skipped when there are no flat string keys)
+			const patch = buildGlobalOverridesPatch(i18n.getResourceBundle(language, namespace), data);
+			if (patch !== null) {
+				i18n.addResourceBundle(language, namespace, patch, true, true, { silent: true, skipCopy: true });
+			}
+
+			// 2. Native deep+overwrite merge; nested paths / top-level keys applied last so they win
+			i18n.addResourceBundle(language, namespace, data, true, true, { skipCopy: true });
+		} catch (_) {
+			// Ignore errors as it does not need to be thrown
+		}
+	}
+}
+
+/*
+	Global Library overrides: top-level STRING keys of the Library file override
+	every string leaf with the same key name anywhere in the existing bundle.
+	Returns a sparse patch (only changed paths) or null when nothing matches.
+	Read-only with respect to `bundle` (does not mutate shared locale modules).
+*/
+function buildGlobalOverridesPatch(bundle, library) {
+	if (!bundle) {
+		return null;
+	}
+
+	let overrides = null;
+	for (const key of Object.keys(library)) {
+		const value = library[key];
+		if (typeof value === 'string') {
+			if (overrides === null) {
+				overrides = new Map();
+			}
+			overrides.set(key, value);
+		}
+	}
+
+	if (overrides === null) {
+		return null;
+	}
+
+	return collectOverrides(bundle, overrides);
+}
+
+function collectOverrides(node, overrides) {
+	let patch = null;
+
+	for (const key of Object.keys(node)) {
+		const value = node[key];
+
+		if (typeof value === 'string') {
+			const override = overrides.get(key);
+			if (override !== undefined && override !== value) {
+				if (patch === null) {
+					patch = {};
+				}
+				patch[key] = override;
+			}
+		} else if (value !== null && typeof value === 'object' && !Array.isArray(value)) {
+			const nested = collectOverrides(value, overrides);
+			if (nested !== null) {
+				if (patch === null) {
+					patch = {};
+				}
+				patch[key] = nested;
+			}
+		}
+	}
+
+	return patch;
 }
