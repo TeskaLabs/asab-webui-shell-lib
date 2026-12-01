@@ -184,14 +184,19 @@ export default class I18nService extends Service {
 			const defaultNS = i18n.options.defaultNS;
 			const namespace = Array.isArray(defaultNS) ? defaultNS[0] : (defaultNS || 'translation');
 
+			const nested = pickNestedLibraryEntries(data);
+
 			// 1. Flat string overrides: every matching string leaf (only place flats are applied)
 			const patch = buildGlobalOverridesPatch(i18n.getResourceBundle(language, namespace), data);
 			if (patch !== null) {
-				i18n.addResourceBundle(language, namespace, patch, true, true, { silent: true, skipCopy: true });
+				// Silent only if nested merge will emit "added", else it would notify react and cause re-render
+				i18n.addResourceBundle(language, namespace, patch, true, true, {
+					silent: nested !== null,
+					skipCopy: true,
+				});
 			}
 
 			// 2. Nested path overrides only: exclude flat strings so i18next overwrite cannot replace an object branch with a string
-			const nested = pickNestedLibraryEntries(data);
 			if (nested !== null) {
 				i18n.addResourceBundle(language, namespace, nested, true, true, { skipCopy: true });
 			}
