@@ -105,15 +105,16 @@ export default class I18nService extends Service {
 		await this.i18n
 		await i18n.reloadResources();
 
-		// Load Library pack for the current language (overrides app locales).
-		await this.loadLibraryLocalization(i18n.language);
-
-		// Subscribe after the initial load so dropdown changes reload the pack once
 		i18n.on('languageChanged', async (language) => {
 			await this.loadLibraryLocalization(language);
 		});
 
 		this.App.removeSplashScreenRequestor(this);
+
+		// Trigger the load of the localization after the splash not to block the app initialization
+		setTimeout(() => {
+			this.loadLibraryLocalization(i18n.language);
+		}, 0);
 	}
 
 
@@ -146,7 +147,7 @@ export default class I18nService extends Service {
 			   so they cannot replace an existing object branch (e.g. Sidebar).
 
 		Runs automatically:
-			- on app init for the current language
+			- after init for the current language
 			- on every language change (dropdown) for the selected language
 			→ GET /library/item/Localization/{language}.json
 	*/

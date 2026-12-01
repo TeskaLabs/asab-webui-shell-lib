@@ -50,11 +50,11 @@ Put files under `src/locales/{language}/translation.json`.
 
 ## Library locales
 
-On init and on every language change, the shell loads:
+After app start (non-blocking) and on every language change, the shell loads:
 
 `GET /library/item/Localization/{language}.json`
 
-and if the file exists, it overrides the matching localization set by the application or add a new (missing) locales.
+If the file exists, it overrides matching app locales (UI may update shortly after first paint).
 
 ### Priority (highest first)
 
