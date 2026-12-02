@@ -1,5 +1,18 @@
-/* Application versions table: equal thirds aligned with AboutInfoRow (Col md={4}) */
+/* Equal thirds with AboutInfoRow (Col md={4}); no Bootstrap utility for table-layout */
 .about-application-versions .datatable2 {
-	table-layout: fixed; // Prevent column width jumping; split width evenly across columns
+	table-layout: fixed;
 	width: 100%;
+
+	td {
+		max-width: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+		vertical-align: middle;
+	}
+
+	/* DataTableCard2 assigns pixel th widths after load; keep equal thirds */
+	> thead > tr > th {
+		width: auto !important;
+	}
 }

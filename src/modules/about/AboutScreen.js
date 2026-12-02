@@ -12,7 +12,6 @@ import {
 
 import './AboutScreen.scss';
 
-
 function AboutScreen(props) {
 	const theme = useAppSelector(state => state.theme);
 	const [ brandImage, setBrandImage ] = useState(null);
@@ -23,17 +22,21 @@ function AboutScreen(props) {
 	}, [theme]);
 
 	return (
-		<Container fluid className="h-100 py-4">
+		<Container className="h-100 pt-5">
 			<Row className="justify-content-center h-100">
-				<Col md={9} className="d-flex flex-column h-100">
-					{brandImage ?
-						<img
-							src={brandImage?.full}
-							alt="TeskaLabs logo"
-							className="mb-4"
-							height={40}
-						/>
-					: null}
+				<Col md={12} lg={8} className="d-flex flex-column gap-3 h-100">
+					<div
+						className="d-flex align-items-center justify-content-center w-100 flex-shrink-0"
+						style={{ height: 100 }}
+					>
+						{brandImage ?
+							<img
+								className="img-fluid mh-100 object-fit-contain"
+								src={brandImage?.full}
+								alt="TeskaLabs logo"
+							/>
+							: null}
+					</div>
 					<AboutInfoRow />
 					{showAppManifests && (
 						<ApplicationManifestsCard />
@@ -93,14 +96,14 @@ function AboutInfoRow() {
 	}
 
 	return (
-		<Card className="mb-4">
-			<CardBody className="px-3 py-0">
+		<Card>
+			<CardBody>
 				<Row className="g-0 align-items-stretch">
 					{tiles.map((tile) => (
 						<Col
 							key={tile.label}
 							md={4}
-							className="text-start py-4 px-2"
+							className="text-start p-2"
 						>
 							<p className="text-body-secondary small mb-2">{tile.label}</p>
 							<p className="mb-0">{tile.value}</p>
@@ -126,9 +129,9 @@ function ApplicationManifestsCard() {
 			render: ({ row }) => {
 				const label = row.displayName ?? row.id;
 				return (
-					<span className="fw-semibold d-block text-truncate" title={label}>
+					<div className="fw-semibold text-truncate" title={label}>
 						{label}
-					</span>
+					</div>
 				);
 			},
 		},
@@ -137,9 +140,9 @@ function ApplicationManifestsCard() {
 			render: ({ row }) => {
 				const tag = row.version ?? '';
 				return (
-					<span className="font-monospace d-block text-truncate" title={tag}>
+					<div className="font-monospace text-truncate" title={tag}>
 						{tag}
-					</span>
+					</div>
 				);
 			},
 		},
@@ -148,9 +151,9 @@ function ApplicationManifestsCard() {
 			render: ({ row }) => {
 				const builtAt = row.created_at ?? '';
 				return (
-					<span className="d-block text-truncate" title={builtAt}>
+					<div className="text-truncate" title={builtAt}>
 						<DateTime value={builtAt} />
-					</span>
+					</div>
 				);
 			},
 		},
