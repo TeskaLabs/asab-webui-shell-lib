@@ -7,7 +7,7 @@ import { listManifests } from './manifestRegistry.js';
 
 import {
 	Container, Row, Col,
-	Card, CardHeader,
+	Card, CardBody,
 } from 'reactstrap';
 
 
@@ -20,34 +20,23 @@ function AboutScreen(props) {
 		setBrandImage(getBrandImage(props, theme));
 	}, [theme]);
 
-	const contentWidth = { md: 7 };
-
 	return (
-		<Container className="h-100">
+		<Container className="h-100 py-4">
 			<Row className="justify-content-center">
-				<Col md={6} className="my-4 text-center">
+				<Col lg={10} xl={9}>
 					{brandImage ?
 						<img
 							src={brandImage?.full}
 							alt="TeskaLabs logo"
+							className="mb-4"
 						/>
-					:
-						null
-					}
-				</Col>
-			</Row>
-			<Row className="justify-content-center pb-4">
-				<Col {...contentWidth}>
-					<AboutCard />
-				</Col>
-			</Row>
-			{showAppManifests && (
-				<Row className="justify-content-center h-75">
-					<Col {...contentWidth}>
+					: null}
+					<AboutInfoRow />
+					{showAppManifests && (
 						<ApplicationManifestsCard />
-					</Col>
-				</Row>
-			)}
+					)}
+				</Col>
+			</Row>
 		</Container>
 	);
 }
@@ -71,50 +60,51 @@ export default AboutScreen;
 
 */
 
-function AboutCard() {
+function AboutInfoRow() {
 	const { t } = useTranslation();
-	const title = useAppSelector(state => state.config?.title);
 	const vendor = useAppSelector(state => state.config?.vendor);
 	const website = useAppSelector(state => state.config?.website);
 	const email = useAppSelector(state => state.config?.email);
 
+	const tiles = [
+		vendor && {
+			label: t('AboutCard|Vendor'),
+			value: vendor,
+		},
+		website && {
+			label: t('AboutCard|Website'),
+			value: (
+				<a href={website} target="_blank" rel="noopener noreferrer">{website}</a>
+			),
+		},
+		email && {
+			label: t('AboutCard|Email'),
+			value: (
+				<a href={`mailto:${email}`}>{email}</a>
+			),
+		},
+	].filter(Boolean);
+
+	if (tiles.length === 0) {
+		return null;
+	}
+
 	return (
-		<Card>
-			<ul className="list-group list-group-flush">
-				{vendor &&
-				<li className="list-group-item">
-					<Row>
-						<Col className="col-6">
-							{t('AboutCard|Vendor')}
+		<Card className="mb-4">
+			<CardBody className="p-0">
+				<Row className="g-0 align-items-stretch">
+					{tiles.map((tile) => (
+						<Col
+							key={tile.label}
+							md={4}
+							className='text-start p-4'
+						>
+							<p className="text-body-secondary small mb-2">{tile.label}</p>
+							<p className="mb-0">{tile.value}</p>
 						</Col>
-						<Col>
-							{vendor}
-						</Col>
-					</Row>
-				</li>}
-				{website &&
-				<li className="list-group-item">
-					<Row>
-						<Col className="col-6">
-							{t('AboutCard|Website')}
-						</Col>
-						<Col>
-							<a href={website} target="_blank" rel="noopener noreferrer">{website}</a>
-						</Col>
-					</Row>
-				</li>}
-				{email &&
-				<li className="list-group-item">
-					<Row>
-						<Col className="col-6">
-							{t('AboutCard|Email')}
-						</Col>
-						<Col>
-							<a href={`mailto:${email}`}>{email}</a>
-						</Col>
-					</Row>
-				</li>}
-			</ul>
+					))}
+				</Row>
+			</CardBody>
 		</Card>
 	);
 }
@@ -169,7 +159,7 @@ function ApplicationManifestsCard() {
 	const Header = () => (
 		<div className="flex-fill">
 			<h3>{t('AboutCard|Application versions')}</h3>
-		</div>	
+		</div>
 	);
 
 	return (
