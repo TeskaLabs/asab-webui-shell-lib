@@ -1,0 +1,5 @@
+/* Application versions table: equal thirds aligned with AboutInfoRow (Col md={4}) */
+.about-application-versions .datatable2 {
+	table-layout: fixed; // Prevent column width jumping; split width evenly across columns
+	width: 100%;
+}

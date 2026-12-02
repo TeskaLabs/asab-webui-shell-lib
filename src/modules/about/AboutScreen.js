@@ -10,6 +10,8 @@ import {
 	Card, CardBody,
 } from 'reactstrap';
 
+import './AboutScreen.scss';
+
 
 function AboutScreen(props) {
 	const theme = useAppSelector(state => state.theme);
@@ -21,14 +23,15 @@ function AboutScreen(props) {
 	}, [theme]);
 
 	return (
-		<Container className="h-100 py-4">
-			<Row className="justify-content-center">
-				<Col lg={10} xl={9}>
+		<Container fluid className="h-100 py-4">
+			<Row className="justify-content-center h-100">
+				<Col md={9} className="d-flex flex-column h-100">
 					{brandImage ?
 						<img
 							src={brandImage?.full}
 							alt="TeskaLabs logo"
 							className="mb-4"
+							height={40}
 						/>
 					: null}
 					<AboutInfoRow />
@@ -91,13 +94,13 @@ function AboutInfoRow() {
 
 	return (
 		<Card className="mb-4">
-			<CardBody className="p-0">
+			<CardBody className="px-3 py-0">
 				<Row className="g-0 align-items-stretch">
 					{tiles.map((tile) => (
 						<Col
 							key={tile.label}
 							md={4}
-							className='text-start p-4'
+							className="text-start py-4 px-2"
 						>
 							<p className="text-body-secondary small mb-2">{tile.label}</p>
 							<p className="mb-0">{tile.value}</p>
@@ -120,7 +123,6 @@ function ApplicationManifestsCard() {
 	const columns = [
 		{
 			title: t('General|Name'),
-			thStyle: { width: '8rem', maxWidth: '12rem' },
 			render: ({ row }) => {
 				const label = row.displayName ?? row.id;
 				return (
@@ -132,7 +134,6 @@ function ApplicationManifestsCard() {
 		},
 		{
 			title: 'Tag', // No need to translate
-			thStyle: { width: '8rem', maxWidth: '12rem' },
 			render: ({ row }) => {
 				const tag = row.version ?? '';
 				return (
@@ -144,7 +145,6 @@ function ApplicationManifestsCard() {
 		},
 		{
 			title: t('AboutCard|Built at'),
-			thStyle: { width: '8rem', maxWidth: '12rem' },
 			render: ({ row }) => {
 				const builtAt = row.created_at ?? '';
 				return (
@@ -163,12 +163,14 @@ function ApplicationManifestsCard() {
 	);
 
 	return (
-		<DataTableCard2
-			columns={columns}
-			loader={loader}
-			header={<Header />}
-			disableParams={true}
-			className='h-100'
-		/>
+		<div className="h-100">
+			<DataTableCard2
+				columns={columns}
+				loader={loader}
+				header={<Header />}
+				disableParams={true}
+				className="about-application-versions"
+			/>
+		</div>
 	);
 }
