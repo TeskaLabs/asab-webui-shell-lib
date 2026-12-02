@@ -66,14 +66,6 @@
 			--bs-btn-active-bg: var(--slate-smoke);
 		}
 	}
-
-	&secondary {
-		--bs-btn-color: var(--pastel-sky-blue);
-
-		&:active {
-			--bs-btn-active-bg: var(--deep-space-blue);
-		}
-	}
 }
 
 [data-bs-theme=dark] {
@@ -107,10 +99,34 @@
 				--bs-btn-active-bg: var(--polar-mist);
 			}
 		}
+
+		&secondary {
+			--bs-btn-color: var(--pastel-sky-blue);
+
+			&:active {
+				--bs-btn-active-bg: var(--deep-space-blue);
+			}
+		}
 	}
 
 	.btn-info {
 		--bs-btn-color: var(--deep-space-blue);
+	}
+}
+
+[data-bs-theme=light] {
+	.btn-outline- {
+		&secondary {
+			--bs-btn-color: var(--bs-card-color);
+
+			&:hover {
+				background-color: rgba(var(--bs-primary-rgb), 0.75);
+			}
+
+			&:active {
+				--bs-btn-active-bg: var(--bs-card-color);
+			}
+		}
 	}
 }
 
