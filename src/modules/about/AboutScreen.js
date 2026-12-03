@@ -17,8 +17,13 @@ function AboutScreen(props) {
 	const [ brandImage, setBrandImage ] = useState(null);
 	const showAppManifests = listManifests().count > 0;
 
+	// useLayoutEffect(() => {
+	// 	setBrandImage(getBrandImage(props, theme));
+	// }, [theme]);
+
+
 	useLayoutEffect(() => {
-		setBrandImage(getBrandImage(props, theme));
+		setBrandImage(null);
 	}, [theme]);
 
 	return (
@@ -26,12 +31,11 @@ function AboutScreen(props) {
 			<Row className="justify-content-center h-100">
 				<Col md={12} lg={8} className="d-flex flex-column gap-3 h-100">
 					<div
-						className="d-flex align-items-center justify-content-center w-100 flex-shrink-0"
+						className="d-flex justify-content-center"
 						style={{ height: 100 }}
 					>
 						{brandImage ?
 							<img
-								className="img-fluid mh-100 object-fit-contain"
 								src={brandImage?.full}
 								alt="TeskaLabs logo"
 							/>
