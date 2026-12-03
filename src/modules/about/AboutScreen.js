@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next';
 import { useAppSelector, DataTableCard2, DateTime } from 'asab_webui_components';
 
 import { getBrandImage } from '../../components/branding/BrandImage';
-import { listManifests } from './manifestRegistry.js';
 
 import {
 	Container, Row, Col,
@@ -16,7 +15,7 @@ function AboutScreen(props) {
 	const theme = useAppSelector(state => state.theme);
 	const brandImage = getBrandImage(props, theme);
 	const showBrandImage = Boolean(brandImage?.full);
-	const showAppManifests = listManifests().count > 0;
+	const manifests = props.app.getManifests();
 
 	return (
 		<Container className="h-100 pt-5">
@@ -29,8 +28,8 @@ function AboutScreen(props) {
 						/>
 					) : null}
 					<AboutInfoRow />
-					{showAppManifests && (
-						<ApplicationManifestsCard />
+					{manifests.length > 0 && (
+						<ApplicationManifestsCard app={props.app} />
 					)}
 				</Col>
 			</Row>
@@ -114,12 +113,12 @@ function AboutInfoRow() {
 	);
 }
 
-function ApplicationManifestsCard() {
+function ApplicationManifestsCard({ app }) {
 	const { t } = useTranslation();
 
-	const loader = async ({ params }) => {
-		const { count, data } = listManifests(params);
-		return { count, rows: data };
+	const loader = async () => {
+		const rows = app.getManifests();
+		return { count: rows.length, rows };
 	};
 
 	const columns = [
