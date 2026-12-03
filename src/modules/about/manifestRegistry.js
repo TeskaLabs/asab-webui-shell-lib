@@ -11,8 +11,6 @@
 		}
 */
 
-import MOCK_MANIFEST_ENTRIES from './manifestRegistryMockData.js';
-
 const manifests = new Map();
 
 // Register or replace a manifest entry (keyed by id).
@@ -34,22 +32,6 @@ export function registerManifest(entry) {
 		displayName: entry.displayName ?? manifestId,
 	});
 }
-
-/** Development-only sample apps for About / DataTable UI testing. */
-export function registerMockManifests() {
-	for (const entry of MOCK_MANIFEST_ENTRIES) {
-		registerManifest(entry);
-	}
-}
-
-function registerMockManifestsInDevelopment() {
-	// Webpack replaces process.env.NODE_ENV; do not gate on `typeof process` (no `process` in browser).
-	if (process.env.NODE_ENV !== 'production') {
-		registerMockManifests();
-	}
-}
-
-registerMockManifestsInDevelopment();
 
 /** Paginated list for DataTable loaders (`p` = page, `i` = limit per page). */
 export function listManifests(params = {}) {
