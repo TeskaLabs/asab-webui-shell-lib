@@ -36,8 +36,7 @@ import ApplicationRouter from './Router/ApplicationRouter';
 
 import SuspenseScreen from '../screens/SuspenseScreen';
 import { OfflineIndication } from '../modules/attentionrequired/components/OfflineIndication.jsx';
-// About page build-info registry - mfe calls app.registerManifest at bootstrap.
-import { registerManifest as _registerManifest } from '../modules/about/manifestRegistry';
+import { registerManifest } from '../modules/about/manifestRegistry';
 
 import './Application.scss';
 
@@ -68,6 +67,9 @@ class Application extends Component {
 
 		this.Router = new Router(this);
 		this.Navigation = new Navigation(this);
+
+		// About page build-info registry — microfrontends call app.registerManifest at bootstrap.
+		this.registerManifest = registerManifest;
 
 		this.SplashscreenRequestors = new Set(); // If not empty, the splash screen will be rendered
 		this.AxiosInterceptors = new Set();
@@ -575,11 +577,6 @@ class Application extends Component {
 			return null;
 		}
 		return this.Services[name];
-	}
-	
-	// Registers build-time manifest metadata from the host or a loaded microfrontend.
-	registerManifest(entry) {
-		return _registerManifest(entry);
 	}
 
 	// This function handles keystroke events and performs enabling/disabling of mods
