@@ -7,7 +7,7 @@ import { listManifests } from './manifestRegistry.js';
 
 import {
 	Container, Row, Col,
-	Card, CardBody,
+	Card, CardHeader, CardBody,
 } from 'reactstrap';
 
 import './AboutScreen.scss';
@@ -59,6 +59,7 @@ export default AboutScreen;
 
 function AboutInfoRow() {
 	const { t } = useTranslation();
+	const title = useAppSelector(state => state.config?.title);
 	const vendor = useAppSelector(state => state.config?.vendor);
 	const website = useAppSelector(state => state.config?.website);
 	const email = useAppSelector(state => state.config?.email);
@@ -88,6 +89,13 @@ function AboutInfoRow() {
 
 	return (
 		<Card>
+			<CardHeader className="card-header-flex">
+				<div className="flex-fill">
+					<h3>
+						{t('AboutCard|About')} {title}
+					</h3>
+				</div>
+			</CardHeader>
 			<CardBody>
 				<Row className="g-0 align-items-stretch">
 					{tiles.map((tile) => (
