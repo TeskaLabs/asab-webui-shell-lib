@@ -148,7 +148,7 @@ function ApplicationManifestsCard() {
 		{
 			title: t('AboutCard|Built at'),
 			render: ({ row }) => {
-				const builtAt = row.created_at ?? '';
+				const builtAt = row.created_at;
 				return (
 					<div className="text-truncate" title={builtAt}>
 						<DateTime value={builtAt} />
