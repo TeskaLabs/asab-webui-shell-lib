@@ -170,6 +170,7 @@ function ApplicationManifestsCard({ app }) {
 				loader={loader}
 				header={<Header />}
 				disableParams={true}
+				hideFooter={true}
 				className="about-application-versions"
 			/>
 		</div>

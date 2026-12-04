@@ -11,6 +11,8 @@
 		}
 */
 
+import MOCK_MANIFEST_ENTRIES from './manifestRegistryMockData.js';
+
 export class ManifestRegistry {
 	constructor() {
 		this.manifests = new Map();
@@ -37,5 +39,12 @@ export class ManifestRegistry {
 
 	list() {
 		return [...this.manifests.values()].sort((a, b) => String(a.displayName).localeCompare(String(b.displayName)));
+	}
+
+	/** Development-only sample apps for About / DataTable UI testing. */
+	registerMockManifests() {
+		for (const entry of MOCK_MANIFEST_ENTRIES) {
+			this.register(entry);
+		}
 	}
 }
