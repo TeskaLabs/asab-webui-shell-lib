@@ -571,7 +571,6 @@ class Application extends Component {
 		this.Services[service.Name] = service;
 	}
 
-
 	locateService(name) {
 		if (!name in this.Services) {
 			console.warn(`Service ${name} doesn't exist.`);
@@ -579,6 +578,7 @@ class Application extends Component {
 		}
 		return this.Services[name];
 	}
+
 
 	// This function handles keystroke events and performs enabling/disabling of mods
 	_handleKeyUp(event) {
