@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useAppSelector } from 'asab_webui_components';
+import { useAppSelector, DataTableCard2, DateTime } from 'asab_webui_components';
 
 import { getBrandImage } from '../../components/branding/BrandImage';
 
@@ -9,30 +9,31 @@ import {
 	Card, CardHeader, CardBody,
 } from 'reactstrap';
 
+import './AboutScreen.scss';
 
 function AboutScreen(props) {
-	const [ brandImage, setBrandImage ] = useState(undefined);
+	const [ brandImage, setBrandImage ] = useState(null);
 	const theme = useAppSelector(state => state.theme);
+	const manifests = props.app.getManifests();
 
 	useEffect(() => {
 		setBrandImage(getBrandImage(props, theme));
-	}, [theme]);
+	}, [props, theme]);
 
 	return (
-		<Container className='pt-5'>
-			<Row className="justify-content-center">
-				<Col md="6">
-					<div className="my-4">
-						{brandImage ?
-								<img
-									src={brandImage?.full}
-									alt="TeskaLabs logo"
-							/>
-						:
-							null
-						}
-					</div>
-					<AboutCard app={props.app} />
+		<Container className="h-100 pt-5">
+			<Row className="justify-content-center h-100">
+				<Col md={12} lg={8} className="d-flex flex-column gap-3 h-100">
+					{brandImage	 ? (
+						<img
+							src={brandImage.full}
+							alt="TeskaLabs logo"
+						/>
+					) : null}
+					<AboutInfoRow />
+					{manifests.length > 0 && (
+						<ApplicationManifestsCard app={props.app} />
+					)}
 				</Col>
 			</Row>
 		</Container>
@@ -58,17 +59,37 @@ export default AboutScreen;
 
 */
 
-
-// TODO: add info about version release and date of the release
-
-function AboutCard(props) {
+function AboutInfoRow() {
 	const { t } = useTranslation();
 	const title = useAppSelector(state => state.config?.title);
 	const vendor = useAppSelector(state => state.config?.vendor);
 	const website = useAppSelector(state => state.config?.website);
 	const email = useAppSelector(state => state.config?.email);
 
-	return(
+	const tiles = [
+		vendor && {
+			label: t('AboutCard|Vendor'),
+			value: vendor,
+		},
+		website && {
+			label: t('AboutCard|Website'),
+			value: (
+				<a href={website} target="_blank" rel="noopener noreferrer">{website}</a>
+			),
+		},
+		email && {
+			label: t('AboutCard|Email'),
+			value: (
+				<a href={`mailto:${email}`}>{email}</a>
+			),
+		},
+	].filter(Boolean);
+
+	if (tiles.length === 0) {
+		return null;
+	}
+
+	return (
 		<Card>
 			<CardHeader className="card-header-flex">
 				<div className="flex-fill">
@@ -77,41 +98,84 @@ function AboutCard(props) {
 					</h3>
 				</div>
 			</CardHeader>
-			<ul className="list-group list-group-flush">
-				{vendor &&
-				<li className="list-group-item">
-					<Row>
-						<Col className="col-6">
-							{t('AboutCard|Vendor')}
+			<CardBody>
+				<Row className="g-0 align-items-stretch">
+					{tiles.map((tile) => (
+						<Col
+							key={tile.label}
+							md={4}
+							className="text-start p-2"
+						>
+							<p className="text-body-secondary small mb-2">{tile.label}</p>
+							<p className="mb-0">{tile.value}</p>
 						</Col>
-						<Col>
-							{vendor}
-						</Col>
-					</Row>
-				</li>}
-				{website &&
-				<li className="list-group-item">
-					<Row>
-						<Col className="col-6">
-							{t('AboutCard|Website')}
-						</Col>
-						<Col>
-							<a href={website} target="_blank" rel="noopener noreferrer">{website}</a>
-						</Col>
-					</Row>
-				</li>}
-				{website &&
-				<li className="list-group-item">
-					<Row>
-						<Col className="col-6">
-							{t('AboutCard|Email')}
-						</Col>
-						<Col>
-							<a href={`mailto:${email}`}>{email}</a>
-						</Col>
-					</Row>
-				</li>}
-			</ul>
+					))}
+				</Row>
+			</CardBody>
 		</Card>
-	)
+	);
+}
+
+function ApplicationManifestsCard({ app }) {
+	const { t } = useTranslation();
+
+	const loader = async () => {
+		const rows = app.getManifests();
+		return { count: rows.length, rows };
+	};
+
+	const columns = [
+		{
+			title: t('General|Name'),
+			render: ({ row }) => {
+				const label = row.displayName ?? row.id;
+				return (
+					<div className="fw-semibold text-truncate" title={label}>
+						{label}
+					</div>
+				);
+			},
+		},
+		{
+			title: 'Tag', // No need to translate
+			render: ({ row }) => {
+				const tag = row.version ?? '';
+				return (
+					<div className="font-monospace text-truncate" title={tag}>
+						{tag}
+					</div>
+				);
+			},
+		},
+		{
+			title: t('AboutCard|Built at'),
+			render: ({ row }) => {
+				const builtAt = row.created_at;
+				return (
+					<div className="text-truncate" title={builtAt}>
+						<DateTime value={builtAt} />
+					</div>
+				);
+			},
+		},
+	];
+
+	const Header = () => (
+		<div className="flex-fill">
+			<h3>{t('AboutCard|Application versions')}</h3>
+		</div>
+	);
+
+	return (
+		<div className="h-100">
+			<DataTableCard2
+				columns={columns}
+				loader={loader}
+				header={<Header />}
+				disableParams={true}
+				hideFooter={true}
+				className="about-application-versions"
+			/>
+		</div>
+	);
 }

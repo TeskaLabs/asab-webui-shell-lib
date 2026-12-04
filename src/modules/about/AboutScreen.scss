@@ -1,0 +1,10 @@
+/* Equal thirds with AboutInfoRow (Col md={4}); no Bootstrap utility for table-layout */
+.about-application-versions .datatable2 {
+	table-layout: fixed; // Prevent column width jumping
+	width: 100%;
+
+	/* DataTableCard2 assigns pixel th widths after load; keep equal thirds */
+	> thead > tr > th {
+		width: auto !important;
+	}
+}
