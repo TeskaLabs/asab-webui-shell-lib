@@ -70,10 +70,6 @@ class Application extends Component {
 
 		// About page build-info registry — microfrontends call app.registerManifest at bootstrap.
 		this._manifestRegistry = new ManifestRegistry();
-		// Webpack replaces process.env.NODE_ENV; do not gate on `typeof process` (no `process` in browser).
-		if (process.env.NODE_ENV !== 'production') {
-			this._manifestRegistry.registerMockManifests();
-		}
 
 		this.SplashscreenRequestors = new Set(); // If not empty, the splash screen will be rendered
 		this.AxiosInterceptors = new Set();
