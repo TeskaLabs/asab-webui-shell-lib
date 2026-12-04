@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAppSelector, DataTableCard2, DateTime } from 'asab_webui_components';
 
@@ -12,16 +12,19 @@ import {
 import './AboutScreen.scss';
 
 function AboutScreen(props) {
+	const [ brandImage, setBrandImage ] = useState(null);
 	const theme = useAppSelector(state => state.theme);
-	const brandImage = getBrandImage(props, theme);
-	const showBrandImage = Boolean(brandImage?.full);
 	const manifests = props.app.getManifests();
+
+	useEffect(() => {
+		setBrandImage(getBrandImage(props, theme));
+	}, [props, theme]);
 
 	return (
 		<Container className="h-100 pt-5">
 			<Row className="justify-content-center h-100">
 				<Col md={12} lg={8} className="d-flex flex-column gap-3 h-100">
-					{showBrandImage ? (
+					{brandImage	 ? (
 						<img
 							src={brandImage.full}
 							alt="TeskaLabs logo"
