@@ -12,13 +12,13 @@ import {
 import './AboutScreen.scss';
 
 function AboutScreen(props) {
-	const [ brandImage, setBrandImage ] = useState(null);
+	const [ brandImage, setBrandImage ] = useState(undefined);
 	const theme = useAppSelector(state => state.theme);
 	const manifests = props.app.getManifests();
 
 	useEffect(() => {
 		setBrandImage(getBrandImage(props, theme));
-	}, [props, theme]);
+	}, [theme]);
 
 	return (
 		<Container className="pt-5">
