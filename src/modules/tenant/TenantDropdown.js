@@ -21,6 +21,12 @@ export default function TenantDropdown({ app }) {
 	const additionalDropdownComponents = useAppSelector(state => state?.tenant?.additionalDropdownComponents) ?? [];
 
 	const hasSearch = tenants?.length >= 10; // Display search input if there is >= 10 tenants
+	useEffect(() => {
+		if (!isOpen) {
+			return;
+		}
+		app.Services?.TenantService?.requestTenantsList();
+	}, [isOpen]);
 
 	const toggle = () => {
 		setIsOpen(prev => !prev);
