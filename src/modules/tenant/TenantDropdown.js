@@ -22,21 +22,6 @@ export default function TenantDropdown({ app }) {
 
 	const hasSearch = tenants?.length >= 10; // Display search input if there is >= 10 tenants
 
-	// Refresh OAuth session and userinfo, causes the tenant list to be updated.
-	// Used when the tenant dropdown opens so new SeaCat assignments appear without re-login.
-	useEffect(function refreshTenantList() {
-		if (!isOpen) {
-			return
-		}
-
-		const auth = app?.Modules?.find(m => m.Name === 'AuthModule');
-		if (!auth?.OAuthTokens) {
-			return;
-		}
-		
-		void auth.renewSession();
-	}, [isOpen]);
-
 	const toggle = () => {
 		setIsOpen(prev => !prev);
 		hasSearch && setSearchInput('');

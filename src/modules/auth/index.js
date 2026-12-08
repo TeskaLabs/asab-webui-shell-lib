@@ -689,7 +689,7 @@ export default class AuthModule extends Module {
 
 				// Validation on expired session
 				if (this.SessionExpiration <= currentTime) {
-						const { userInfoUpdated } = await this._renewSession();
+					const { userInfoUpdated } = await this._renewSession();
 					if (userInfoUpdated === false) {
 						this._triggerSessionExpired();
 					}

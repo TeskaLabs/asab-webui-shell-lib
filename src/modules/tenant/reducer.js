@@ -15,7 +15,7 @@ export default function reducer(state = initialState, action) {
 			return {
 				...state,
 				tenants: action.tenants_list,
-				current: action.current,
+				current: action.current
 			};
 
 		case types.TENANT_ADDITIONAL_DROPDOWN_COMPONENTS:
