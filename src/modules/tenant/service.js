@@ -10,9 +10,78 @@ export default class TenantService extends Service {
 		// Tenant data cache
 		this.TenantDataCache = {};
 		this.additionalDropdownComponents = [];
+		this._tenantProviders = [];
+	}
+
+	registerTenantsProvider(provider) {
+		if (typeof provider !== 'function') {
+			return;
+		}
+		this._tenantProviders.push(provider);
+	}
+
+	async requestTenantsList() {
+		const tenantIds = new Set();
+
+		for (const provider of this._tenantProviders) {
+			try {
+				const ids = await provider(this.App);
+				if (ids == null) {
+					continue;
+				}
+				for (const id of ids) {
+					if (id != null && id !== '') {
+						tenantIds.add(String(id));
+					}
+				}
+			} catch (e) {
+				console.warn('Tenant list provider failed');
+				console.error(e);
+			}
+		}
+
+		if (this._tenantProviders.length > 0) {
+			this.updateTenantsList([...tenantIds]);
+		}
+	}
+
+	/*
+		Update tenant ids for the dropdown in the application store (no URL changes).
+	*/
+	updateTenantsList(availableTenants) {
+		const tenantsList = availableTenants ? [...availableTenants] : [];
+		tenantsList.sort((a, b) => {
+			const tenantA = a?.toString()?.toLowerCase() || '';
+			const tenantB = b?.toString()?.toLowerCase() || '';
+			return tenantA.localeCompare(tenantB);
+		});
+
+		this.App?.AppStore?.dispatch?.({
+			type: types.TENANTS_CHANGED,
+			tenants_list: tenantsList,
+			current: this.getCurrentTenant(),
+		});
 	}
 
 	async initialize() {
+
+		if (this.App?.PubSub?.subscribe) {
+			this.App.PubSub.subscribe('TenantService.tenants.request!', () => {
+				this.requestTenantsList();
+			});
+			this.App.PubSub.subscribe('TenantService.tenants.updated!', (message) => {
+				const tenantId = message?.tenantId ?? message?.tenant?._id;
+				if (tenantId == null || tenantId === '') {
+					return;
+				}
+				const currentList = this.App?.AppStore?.getState()?.tenant?.tenants ?? [];
+				const id = String(tenantId);
+				if (currentList.some(tenant => String(tenant) === id)) {
+					return;
+				}
+				this.updateTenantsList([...currentList, id]);
+			});
+		}
 
 		// If the tenant list is in the configuration, use it
 		// This is useful when tenants are present but auth not
