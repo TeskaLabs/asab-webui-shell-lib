@@ -21,9 +21,9 @@ function AboutScreen(props) {
 	}, [props, theme]);
 
 	return (
-		<Container className="h-100 pt-5">
-			<Row className="justify-content-center h-100">
-				<Col md={12} lg={8} className="d-flex flex-column gap-3 h-100">
+		<Container className="pt-5">
+			<Row className="justify-content-center">
+				<Col md={12} lg={8} className="d-flex flex-column gap-4">
 					{brandImage	 ? (
 						<img
 							src={brandImage.full}
@@ -167,7 +167,6 @@ function ApplicationManifestsCard({ app }) {
 	);
 
 	return (
-		<div className="h-100">
 			<DataTableCard2
 				columns={columns}
 				loader={loader}
@@ -176,6 +175,5 @@ function ApplicationManifestsCard({ app }) {
 				hideFooter={true}
 				className="about-application-versions"
 			/>
-		</div>
 	);
 }
