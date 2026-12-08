@@ -21,7 +21,7 @@ function AboutScreen(props) {
 	}, [theme]);
 
 	return (
-		<Container className="pt-5">
+		<Container className='pt-5'>
 			<Row className="justify-content-center">
 				<Col md={12} lg={8} className="d-flex flex-column gap-4">
 					{brandImage	 ? (
