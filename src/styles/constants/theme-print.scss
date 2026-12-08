@@ -152,7 +152,7 @@
 
 		/*
 			Print RGL as normal flow (not absolute/transform).
-			inline-block keeps side-by-side widgets; :has(table) below lets tall tables paginate.
+			inline-block keeps side-by-side widgets; rules below let tall tables/markdown paginate.
 		*/
 		.react-grid-layout {
 			height: unset !important;
@@ -170,8 +170,12 @@
 			page-break-inside: avoid;
 		}
 
-		/* Tall HTML tables: allow page breaks; keep rows whole */
-		.react-grid-item:has(table) {
+		/*
+			Tall scrollable content (HTML tables, markdown): expand and paginate.
+			Keep table rows whole across page breaks.
+		*/
+		.react-grid-item:has(table),
+		.react-grid-item:has(.markdown-card-body) {
 			display: block !important;
 			width: 100% !important;
 			height: auto !important;
@@ -180,7 +184,8 @@
 
 			> div,
 			.card,
-			.card-body {
+			.card-body,
+			.markdown-card-body {
 				display: block !important;
 				height: auto !important;
 				max-height: none !important;
