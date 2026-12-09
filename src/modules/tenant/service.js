@@ -190,6 +190,10 @@ export default class TenantService extends Service {
 
 	// Component should render valid DropdownMenu children (e.g. DropdownItem).
 	registerDropdownExtension(component) {
+		if (component == null || typeof component !== 'function') {
+			return;
+		}
+
 		this.dropdownExtensions.push(component);
 		// Dispatch dropdown extensions changed action
 		this.App?.AppStore?.dispatch?.({
