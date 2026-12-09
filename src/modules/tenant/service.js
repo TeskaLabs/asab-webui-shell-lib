@@ -9,7 +9,7 @@ export default class TenantService extends Service {
 		super(app, name);
 		// Tenant data cache
 		this.TenantDataCache = {};
-		this.additionalDropdownComponents = [];
+		this.dropdownExtensions = [];
 		this._tenantProviders = [];
 	}
 
@@ -189,11 +189,12 @@ export default class TenantService extends Service {
 	}
 
 	// Component should render valid DropdownMenu children (e.g. DropdownItem).
-	addAdditionalDropdownComponent(component) {
-		this.additionalDropdownComponents.push(component);
+	registerDropdownExtension(component) {
+		this.dropdownExtensions.push(component);
+		// Dispatch dropdown extensions changed action
 		this.App?.AppStore?.dispatch?.({
-			type: types.TENANT_ADDITIONAL_DROPDOWN_COMPONENTS,
-			additionalDropdownComponents: this.additionalDropdownComponents,
+			type: types.TENANT_DROPDOWN_EXT_CHANGED,
+			dropdownExtensions: this.dropdownExtensions,
 		});
 	}
 }

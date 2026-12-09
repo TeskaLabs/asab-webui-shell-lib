@@ -5,7 +5,7 @@ import {types} from './actions';
 const initialState = {
 	tenants: [],
 	current: null,
-	additionalDropdownComponents: [],
+	dropdownExtensions: [],
 }
 
 export default function reducer(state = initialState, action) {
@@ -18,10 +18,10 @@ export default function reducer(state = initialState, action) {
 				current: action.current
 			};
 
-		case types.TENANT_ADDITIONAL_DROPDOWN_COMPONENTS:
+		case types.TENANT_DROPDOWN_EXT_CHANGED:
 			return {
 				...state,
-				additionalDropdownComponents: action.additionalDropdownComponents,
+				dropdownExtensions: action.dropdownExtensions,
 			}
 
 		default:

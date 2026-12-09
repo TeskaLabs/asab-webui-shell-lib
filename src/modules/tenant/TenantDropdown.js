@@ -18,7 +18,7 @@ export default function TenantDropdown({ app }) {
 	const [searchInput, setSearchInput] = useState('');
 	const current = useAppSelector(state => state?.tenant?.current);
 	const tenants = useAppSelector(state => state?.tenant?.tenants);
-	const additionalDropdownComponents = useAppSelector(state => state?.tenant?.additionalDropdownComponents) ?? [];
+	const dropdownExtensions = useAppSelector(state => state?.tenant?.dropdownExtensions) ?? [];
 
 	const hasSearch = tenants?.length >= 10; // Display search input if there is >= 10 tenants
 	useEffect(() => {
@@ -64,11 +64,11 @@ export default function TenantDropdown({ app }) {
 							</DropdownItem>
 						))}
 					</div>
-					{additionalDropdownComponents.length > 0 && (
+					{dropdownExtensions.length > 0 && (
 						<div className="pt-2 mt-1 border-top tenant-dropdown-additional">
-							{additionalDropdownComponents.map((Component, i) => (
+							{dropdownExtensions.map((Component, i) => (
 								<Suspense key={i} fallback={null}>
-									{React.createElement(Component)}
+									{React.createElement(Component, { app })}
 								</Suspense>
 							))}
 						</div>
