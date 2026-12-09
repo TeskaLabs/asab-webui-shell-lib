@@ -143,6 +143,7 @@
 		/*
 			Print RGL as normal flow (not absolute/transform).
 			inline-block keeps side-by-side widgets; rules below let tall tables/markdown paginate.
+			Based on https://github.com/react-grid-layout/react-grid-layout/issues/589
 		*/
 		.react-grid-layout {
 			height: unset !important;
