@@ -194,7 +194,7 @@ export default class TenantService extends Service {
 		// Dispatch dropdown extensions changed action
 		this.App?.AppStore?.dispatch?.({
 			type: types.TENANT_DROPDOWN_EXT_CHANGED,
-			dropdownExtensions: this.dropdownExtensions,
+			dropdownExtensions: [...this.dropdownExtensions],
 		});
 	}
 }

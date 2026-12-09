@@ -55,11 +55,11 @@ export default function TenantDropdown({ app }) {
 						<DropdownItem header>{t('General|Tenants')}</DropdownItem>
 						{hasSearch
 							&& <Input
-							value={searchInput}
-							className='px-3'
-							onChange={(e) => setSearchInput(e.target.value)}
-							type="text"
-							placeholder={t('General|Search')}
+								value={searchInput}
+								className='px-3'
+								onChange={(e) => setSearchInput(e.target.value)}
+								type="text"
+								placeholder={t('General|Search')}
 							/>}
 						<div className='tenant-dropdown-scroll'>
 							{filteredTenants.map((tenant, i) => (
