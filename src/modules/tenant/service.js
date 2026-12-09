@@ -188,7 +188,10 @@ export default class TenantService extends Service {
 		return currentTenant;
 	}
 
-	// Component should render valid DropdownMenu children (e.g. DropdownItem).
+	/*
+		Component should render valid DropdownMenu children (e.g. DropdownItem).
+		Component.showsInMenu(app) => boolean is required for TenantDropdown to show the extension.
+	*/
 	registerDropdownExtension(component) {
 		if (component == null || typeof component !== 'function') {
 			return;
