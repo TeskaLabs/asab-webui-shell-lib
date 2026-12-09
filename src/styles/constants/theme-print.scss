@@ -140,16 +140,6 @@
 			--bs-table-color: var(--bs-dark);
 		}
 
-		// LEGACY: This is for the old table widgets (before Echarts)
-		.react-grid-item {
-			.recharts-tooltip-wrapper {
-				display: none !important;
-			}
-			.table-widget, .value-widget {
-				display: contents !important;
-			}
-		}
-
 		/*
 			Print RGL as normal flow (not absolute/transform).
 			inline-block keeps side-by-side widgets; rules below let tall tables/markdown paginate.
@@ -167,6 +157,15 @@
 			vertical-align: top;
 			overflow: visible !important;
 			break-inside: avoid;
+
+			/* LEGACY: This is for the legacy widgets (before Echarts) */
+			.recharts-tooltip-wrapper {
+				display: none !important;
+			}
+			.table-widget, .value-widget {
+				display: contents !important;
+			}
+			/* END LEGACY */
 		}
 
 		/*
