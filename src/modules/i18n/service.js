@@ -168,7 +168,7 @@ export default class I18nService extends Service {
 			const response = await ASABLibraryAPI.get(
 				`/library/item/Localization/${language}.json`,
 				{
-					params: { tenant: currentTenant },
+					params: { tenant: currentTenant, optimistic: true },
 					timeout: 10000, // Bound the wait so a hung Library connection cannot stall splash / language switch
 					headers: {
 						'X-Networking-Indicator': 'off',
