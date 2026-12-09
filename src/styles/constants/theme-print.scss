@@ -140,32 +140,63 @@
 			--bs-table-color: var(--bs-dark);
 		}
 
-		.react-grid-item {
-			.recharts-tooltip-wrapper {
-				display: none !important;
-			}
-			.table-widget, .value-widget {
-				display: contents !important;
-			}
+		/*
+			Print RGL as normal flow (not absolute/transform).
+			inline-block keeps side-by-side widgets; rules below let tall tables/markdown paginate.
+			Based on https://github.com/react-grid-layout/react-grid-layout/issues/589
+		*/
+		.react-grid-layout {
+			height: unset !important;
+			display: block !important;
 		}
-
-		// Taken from here: https://github.com/react-grid-layout/react-grid-layout/issues/589
 
 		.react-grid-item {
 			position: unset !important;
 			transform: unset !important;
 			margin: 10px;
 			display: inline-block;
-	
-			> div {
-				page-break-inside: avoid;
+			vertical-align: top;
+			overflow: visible !important;
+			break-inside: avoid;
+
+			/* LEGACY: This is for the legacy widgets (before Echarts) */
+			.recharts-tooltip-wrapper {
+				display: none !important;
+			}
+			.table-widget, .value-widget {
+				display: contents !important;
+			}
+			/* END LEGACY */
+		}
+
+		/*
+			Tall scrollable content (HTML tables, markdown): expand and paginate.
+			Keep table rows whole across page breaks.
+		*/
+		.react-grid-item:has(table),
+		.react-grid-item:has(.markdown-card-body) {
+			display: block !important; // Without `display: block`, browsers often paginates tall inline-block tables poorly
+			width: auto !important;
+			height: auto !important;
+			break-inside: auto;
+
+			> div,
+			.card,
+			.card-body,
+			.markdown-card-body {
+				display: block !important;
+				height: auto !important;
+				max-height: none !important;
+				overflow: visible !important;
+			}
+
+			thead {
+				display: table-header-group;
+			}
+
+			tr {
 				break-inside: avoid;
 			}
-		}
-	
-		.react-grid-layout {
-			height: unset !important;
-			display: table;
 		}
 	
 	}
