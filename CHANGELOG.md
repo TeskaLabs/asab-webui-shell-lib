@@ -2,6 +2,10 @@
 
 ## 28.0.5
 
+- Replace default active-tile colors in react-calendar with custom theme colors for light and dark modes (#106)
+
+## 28.0.5
+
 - Update the print styling for table and markdown widgets (#105)
 
 ## 28.0.4
