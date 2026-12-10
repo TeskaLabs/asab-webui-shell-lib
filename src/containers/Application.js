@@ -36,7 +36,7 @@ import ApplicationRouter from './Router/ApplicationRouter';
 
 import SuspenseScreen from '../screens/SuspenseScreen';
 import { OfflineIndication } from '../modules/attentionrequired/components/OfflineIndication.jsx';
-import { ManifestRegistry } from '../modules/about/ManifestRegistry.js';
+import { ManifestRegistry } from './Manifest/ManifestRegistry.js';
 
 import './Application.scss';
 
@@ -67,9 +67,7 @@ class Application extends Component {
 
 		this.Router = new Router(this);
 		this.Navigation = new Navigation(this);
-
-		// About page build-info registry — microfrontends call app.registerManifest at bootstrap.
-		this._manifestRegistry = new ManifestRegistry();
+		this.Manifest = new ManifestRegistry(this);
 
 		this.SplashscreenRequestors = new Set(); // If not empty, the splash screen will be rendered
 		this.AxiosInterceptors = new Set();
@@ -687,15 +685,6 @@ class Application extends Component {
 			this.popPrintReadyIndicator();
 		}
 	}
-
-	registerManifest(entry) {
-		this._manifestRegistry.register(entry);
-	}
-
-	getManifests() {
-		return this._manifestRegistry.list();
-	}
-
 
 	// Alerts
 	/*

@@ -1,6 +1,5 @@
 /*
 	Build-time metadata from the host and loaded microfrontends (webpack MANIFEST_*).
-	Microfrontends call app.registerManifest when their module loads; About lists entries here.
 
 	Example entry:
 		{
@@ -12,7 +11,8 @@
 */
 
 export class ManifestRegistry {
-	constructor() {
+	constructor(app) {
+		this.App = app;
 		this.manifests = new Map();
 	}
 

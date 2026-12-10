@@ -14,7 +14,7 @@ import './AboutScreen.scss';
 function AboutScreen(props) {
 	const [ brandImage, setBrandImage ] = useState(undefined);
 	const theme = useAppSelector(state => state.theme);
-	const manifests = props.app.getManifests();
+	const manifests = props.app.Manifest.list();
 
 	useEffect(() => {
 		setBrandImage(getBrandImage(props, theme));
@@ -120,7 +120,7 @@ function ApplicationManifestsCard({ app }) {
 	const { t } = useTranslation();
 
 	const loader = async () => {
-		const rows = app.getManifests();
+		const rows = app.Manifest.list();
 		return { count: rows.length, rows };
 	};
 
