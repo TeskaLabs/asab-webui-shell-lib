@@ -22,11 +22,6 @@ export default function TenantDropdown({ app }) {
 
 	const hasSearch = tenants?.length >= 10; // Display search input if there is >= 10 tenants
 
-	const menuExtensions = dropdownExtensions.filter((Component) => Component.showsInMenu?.(app));
-
-	const hasExtensionMenu = menuExtensions.length > 0;
-	const isInteractive = (tenants?.length > 0) || hasExtensionMenu;
-
 	useEffect(() => {
 		if (!isOpen) {
 			return;
@@ -46,15 +41,6 @@ export default function TenantDropdown({ app }) {
 		const inputLower = searchInput.toLowerCase();
 		return tenants.filter(tenant => String(tenant).toLowerCase().includes(inputLower));
 	}, [tenants, searchInput, hasSearch]);
-
-	if (!isInteractive) {
-		return (
-			<div className="tenant-dropdown nav-link" title={t('General|Tenant')}>
-				<i className="bi bi-house-lock pe-2"></i>
-				<TenantLabel tenant={current}/>
-			</div>
-		);
-	}
 
 	return (
 		<Dropdown className="tenant-dropdown" isOpen={isOpen} toggle={toggle} direction="down" title={t('General|Tenant')}>
@@ -84,11 +70,11 @@ export default function TenantDropdown({ app }) {
 						</div>
 					</>
 				)}
-					{hasExtensionMenu && (
+					{dropdownExtensions.length > 0 && (
 						<div className={`tenant-dropdown-additional${tenants?.length > 0 ? ' pt-2 mt-1 border-top' : ''}`}>
-							{menuExtensions.map((Component, i) => (
+							{dropdownExtensions.map((Component, i) => (
 								<Suspense key={i} fallback={null}>
-									{React.createElement(Component, { app })}
+									<Component />
 								</Suspense>
 							))}
 						</div>
