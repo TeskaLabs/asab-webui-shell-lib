@@ -14,7 +14,6 @@ import './AboutScreen.scss';
 function AboutScreen(props) {
 	const [ brandImage, setBrandImage ] = useState(undefined);
 	const theme = useAppSelector(state => state.theme);
-	const manifests = props.app.Manifest.list();
 
 	useEffect(() => {
 		setBrandImage(getBrandImage(props, theme));
@@ -31,9 +30,7 @@ function AboutScreen(props) {
 						/>
 					) : null}
 					<AboutInfoRow />
-					{manifests.length > 0 && (
-						<ApplicationManifestsCard app={props.app} />
-					)}
+					<ApplicationManifestsCard app={props.app}/>
 				</Col>
 			</Row>
 		</Container>
@@ -66,6 +63,10 @@ function AboutInfoRow() {
 	const website = useAppSelector(state => state.config?.website);
 	const email = useAppSelector(state => state.config?.email);
 
+	/*
+		About contact fields come from application config (Redux).
+		Each entry is included only when the value is set; the card is hidden when none are.
+	*/
 	const tiles = [
 		vendor && {
 			label: t('AboutCard|Vendor'),
@@ -118,15 +119,21 @@ function AboutInfoRow() {
 
 function ApplicationManifestsCard({ app }) {
 	const { t } = useTranslation();
+	const manifests = app.Manifest.list();
 
-	const loader = async () => {
-		const rows = app.Manifest.list();
-		return { count: rows.length, rows };
-	};
+	if (!(manifests?.length > 0)) {
+		return null;
+	}
+
+	const loader = async () => ({
+		count: manifests.length,
+		rows: manifests,
+	});
 
 	const columns = [
 		{
 			title: t('General|Name'),
+			colStyle: { width: '33%' },
 			render: ({ row }) => {
 				const label = row.displayName ?? row.id;
 				return (
@@ -138,6 +145,7 @@ function ApplicationManifestsCard({ app }) {
 		},
 		{
 			title: 'Tag', // No need to translate
+			colStyle: { width: '33%' },
 			render: ({ row }) => {
 				const tag = row.version ?? '';
 				return (
@@ -149,6 +157,7 @@ function ApplicationManifestsCard({ app }) {
 		},
 		{
 			title: t('AboutCard|Built at'),
+			colStyle: { width: '33%' },
 			render: ({ row }) => {
 				const builtAt = row.created_at;
 				return (
