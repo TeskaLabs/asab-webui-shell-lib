@@ -1,5 +1,9 @@
 # CHANGELOG for ASAB WebUI Shell
 
+## 28.1.0
+
+- Add `Application.Manifest` so microfrontends can register build-time metadata, and About screen can display it (#95)
+
 ## 28.0.5
 
 - Update the print styling for table and markdown widgets (#105)
