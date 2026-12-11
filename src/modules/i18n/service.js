@@ -156,7 +156,7 @@ export default class I18nService extends Service {
 			return;
 		}
 
-		const tenantService = this.App.Services.TenantService;
+		const tenantService = this.App?.Services?.TenantService;
 		const currentTenant = tenantService?.getCurrentTenant();
 		if (!currentTenant) {
 			console.warn('Tenant not available, skipping import of localization from Library.');
