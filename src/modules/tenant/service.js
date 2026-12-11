@@ -201,7 +201,7 @@ export default class TenantService extends Service {
 
 	/*
 		Register optional React UI extensions from product / federated MFEs (shell renders them).
-		Stored in Redux state.tenant.dropdownExtensions; primary consumer is tenant UI today.
+		Stored in Redux state.tenant.dropdownExtensions; primary consumer is TenantDropdown today.
 	*/
 	registerDropdownExtension(component) {
 		if (component == null || typeof component !== 'function') {
