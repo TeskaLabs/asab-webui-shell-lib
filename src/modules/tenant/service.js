@@ -13,6 +13,10 @@ export default class TenantService extends Service {
 		this._tenantProviders = [];
 	}
 
+	/*
+		Products register async providers that return tenant id strings (or null to skip).
+		Consumed by requestTenantsList(); results land in Redux state.tenant.tenants.
+	*/
 	registerTenantsProvider(provider) {
 		if (typeof provider !== 'function') {
 			return;
@@ -20,15 +24,21 @@ export default class TenantService extends Service {
 		this._tenantProviders.push(provider);
 	}
 
+	/*
+		Merges results from all registerTenantsProvider callbacks and updates Redux tenant.tenants.
+		Does not change the URL. No-op when no providers are registered.
+	*/
 	async requestTenantsList() {
 		const tenantIds = new Set();
 
 		for (const provider of this._tenantProviders) {
 			try {
 				const ids = await provider(this.App);
+				// null/undefined = provider opts out; [] = zero tenants from this source
 				if (ids == null) {
 					continue;
 				}
+
 				for (const id of ids) {
 					if (id != null && id !== '') {
 						tenantIds.add(String(id));
@@ -44,9 +54,7 @@ export default class TenantService extends Service {
 		}
 	}
 
-	/*
-		Update tenant ids for the dropdown in the application store (no URL changes).
-	*/
+	// Update available tenant ids in the application store (no URL changes).
 	updateTenantsList(availableTenants) {
 		const tenantsList = availableTenants ? [...availableTenants] : [];
 		tenantsList.sort((a, b) => {
@@ -64,6 +72,10 @@ export default class TenantService extends Service {
 
 	async initialize() {
 
+		/*
+			PubSub: TenantService.tenants.request! -> refresh list from providers.
+			TenantService.tenants.updated! -> payload { tenantId } append if missing.
+		*/
 		if (this.App?.PubSub?.subscribe) {
 			this.App.PubSub.subscribe('TenantService.tenants.request!', () => {
 				this.requestTenantsList();
@@ -187,14 +199,16 @@ export default class TenantService extends Service {
 		return currentTenant;
 	}
 
-	// Component should render valid DropdownMenu children (e.g. DropdownItem).
+	/*
+		Register optional React UI extensions from product / federated MFEs (shell renders them).
+		Stored in Redux state.tenant.dropdownExtensions; primary consumer is tenant UI today.
+	*/
 	registerDropdownExtension(component) {
 		if (component == null || typeof component !== 'function') {
 			return;
 		}
 
 		this.dropdownExtensions.push(component);
-		// Dispatch dropdown extensions changed action
 		this.App?.AppStore?.dispatch?.({
 			type: types.TENANT_DROPDOWN_EXT_CHANGED,
 			dropdownExtensions: [...this.dropdownExtensions],
