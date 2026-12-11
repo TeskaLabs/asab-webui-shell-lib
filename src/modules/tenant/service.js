@@ -9,9 +9,90 @@ export default class TenantService extends Service {
 		super(app, name);
 		// Tenant data cache
 		this.TenantDataCache = {};
+		this.dropdownExtensions = [];
+		this._tenantProviders = [];
+	}
+
+	/*
+		Products register async providers that return tenant id strings (or null to skip).
+		Consumed by requestTenantsList(); results land in Redux state.tenant.tenants.
+	*/
+	registerTenantsProvider(provider) {
+		if (typeof provider !== 'function') {
+			return;
+		}
+		this._tenantProviders.push(provider);
+	}
+
+	/*
+		Merges results from all registerTenantsProvider callbacks and updates Redux tenant.tenants.
+		Does not change the URL. No-op when no providers are registered.
+	*/
+	async requestTenantsList() {
+		const tenantIds = new Set();
+
+		for (const provider of this._tenantProviders) {
+			try {
+				const ids = await provider(this.App);
+				// null/undefined = provider opts out; [] = zero tenants from this source
+				if (ids == null) {
+					continue;
+				}
+
+				for (const id of ids) {
+					if (id != null && id !== '') {
+						tenantIds.add(String(id));
+					}
+				}
+			} catch (e) {
+				console.error('Tenant list provider failed', e);
+			}
+		}
+
+		if (this._tenantProviders.length > 0) {
+			this.updateTenantsList([...tenantIds]);
+		}
+	}
+
+	// Update available tenant ids in the application store (no URL changes).
+	updateTenantsList(availableTenants) {
+		const tenantsList = availableTenants ? [...availableTenants] : [];
+		tenantsList.sort((a, b) => {
+			const tenantA = a?.toString()?.toLowerCase() || '';
+			const tenantB = b?.toString()?.toLowerCase() || '';
+			return tenantA.localeCompare(tenantB);
+		});
+
+		this.App?.AppStore?.dispatch?.({
+			type: types.TENANTS_CHANGED,
+			tenants_list: tenantsList,
+			current: this.getCurrentTenant(),
+		});
 	}
 
 	async initialize() {
+
+		/*
+			PubSub: TenantService.tenants.request! -> refresh list from providers.
+			TenantService.tenants.updated! -> payload { tenantId } append if missing.
+		*/
+		if (this.App?.PubSub?.subscribe) {
+			this.App.PubSub.subscribe('TenantService.tenants.request!', () => {
+				this.requestTenantsList();
+			});
+			this.App.PubSub.subscribe('TenantService.tenants.updated!', (message) => {
+				const tenantId = message?.tenantId ?? message?.tenant?._id;
+				if (tenantId == null || tenantId === '') {
+					return;
+				}
+				const currentList = this.App?.AppStore?.getState()?.tenant?.tenants ?? [];
+				const id = String(tenantId);
+				if (currentList.some(tenant => String(tenant) === id)) {
+					return;
+				}
+				this.updateTenantsList([...currentList, id]);
+			});
+		}
 
 		// If the tenant list is in the configuration, use it
 		// This is useful when tenants are present but auth not
@@ -116,5 +197,21 @@ export default class TenantService extends Service {
 			currentTenant = extractTenantFromUrl();
 		}
 		return currentTenant;
+	}
+
+	/*
+		Register optional React UI extensions from product / federated MFEs (shell renders them).
+		Stored in Redux state.tenant.dropdownExtensions; primary consumer is TenantDropdown today.
+	*/
+	registerDropdownExtension(component) {
+		if (component == null || typeof component !== 'function') {
+			return;
+		}
+
+		this.dropdownExtensions.push(component);
+		this.App?.AppStore?.dispatch?.({
+			type: types.TENANT_DROPDOWN_EXT_CHANGED,
+			dropdownExtensions: [...this.dropdownExtensions],
+		});
 	}
 }

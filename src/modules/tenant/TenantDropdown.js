@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { useAppSelector } from 'asab_webui_components';
 import { useTranslation } from 'react-i18next';
 
@@ -10,15 +10,26 @@ import {
 	Input,
 } from 'reactstrap';
 
+import './TenantDropdown.scss';
 
-export default function TenantDropdown() {
+export default function TenantDropdown({ app }) {
 	const { t } = useTranslation();
 	const [isOpen, setIsOpen] = useState(false);
 	const [searchInput, setSearchInput] = useState('');
 	const current = useAppSelector(state => state?.tenant?.current);
 	const tenants = useAppSelector(state => state?.tenant?.tenants);
+	const dropdownExtensions = useAppSelector(state => state?.tenant?.dropdownExtensions) ?? [];
 
 	const hasSearch = tenants?.length >= 10; // Display search input if there is >= 10 tenants
+
+	useEffect(() => {
+		if (!isOpen) {
+			return;
+		}
+
+		app.Services?.TenantService?.requestTenantsList();
+	}, [isOpen]);
+
 	const toggle = () => {
 		setIsOpen(prev => !prev);
 		hasSearch && setSearchInput('');
@@ -31,31 +42,51 @@ export default function TenantDropdown() {
 		return tenants.filter(tenant => String(tenant).toLowerCase().includes(inputLower));
 	}, [tenants, searchInput, hasSearch]);
 
+	const hasNoSearchResults = hasSearch
+		&& searchInput.trim() !== ''
+		&& (filteredTenants?.length ?? 0) === 0;
+
 	return (
-		<Dropdown isOpen={isOpen} toggle={toggle} direction="down" title={t('General|Tenant')}>
+		<Dropdown className="tenant-dropdown" isOpen={isOpen} toggle={toggle} direction="down" title={t('General|Tenant')}>
 			<DropdownToggle nav caret>
 				<i className="bi bi-house-lock pe-2"></i>
 				<TenantLabel tenant={current}/>
 			</DropdownToggle>
-			{isOpen && tenants?.length > 0 && (
-				<DropdownMenu
-					className={`shadow overflow-y-auto${hasSearch ? ' pt-0' : ''}`}
-					style={{ maxHeight: '20em' }}
-				>
-					<DropdownItem header>{t('General|Tenants')}</DropdownItem>
-					{hasSearch
-						&& <Input
-							value={searchInput}
-							className='px-3'
-							onChange={(e) => setSearchInput(e.target.value)}
-							type="text"
-							placeholder={t('General|Search')}
-						/>}
-					{filteredTenants.map((tenant, i) => (
-						<DropdownItem key={i} tag="a" href={'?tenant='+tenant+'#/'}>
-							<TenantLabel tenant={tenant}/>
-						</DropdownItem>
-					))}
+			{isOpen && (
+				<DropdownMenu className={`shadow ${hasSearch ? ' pt-0' : ''} tenant-dropdown-menu`}>
+					{tenants?.length > 0 && (
+						<>
+							<DropdownItem header>{t('General|Tenants')}</DropdownItem>
+							{hasSearch
+								&& <Input
+									value={searchInput}
+									className='px-3'
+									onChange={(e) => setSearchInput(e.target.value)}
+									type="text"
+									placeholder={t('General|Search')}
+								/>}
+							<div className='tenant-dropdown-scroll'>
+								{hasNoSearchResults
+									? (
+										<DropdownItem disabled>
+											{t('General|No items')}
+										</DropdownItem>
+									)
+									: filteredTenants?.map((tenant) => (
+										<DropdownItem key={tenant} tag="a" href={'?tenant='+tenant+'#/'}>
+											<TenantLabel tenant={tenant}/>
+										</DropdownItem>
+									))}
+							</div>
+						</>
+					)}
+					{dropdownExtensions.length > 0 && (
+						<div className={`tenant-dropdown-additional${tenants?.length > 0 ? ' pt-2 mt-1 border-top' : ''}`}>
+							{dropdownExtensions.map((Component, i) => (
+								<Component key={i} />
+							))}
+						</div>
+					)}
 				</DropdownMenu>
 			)}
 		</Dropdown>
