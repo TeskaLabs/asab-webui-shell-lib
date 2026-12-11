@@ -35,8 +35,7 @@ export default class TenantService extends Service {
 					}
 				}
 			} catch (e) {
-				console.warn('Tenant list provider failed');
-				console.error(e);
+				console.error('Tenant list provider failed', e);
 			}
 		}
 
