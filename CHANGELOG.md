@@ -2,7 +2,7 @@
 
 ## 28.1.0
 
-- Allow `i18n` module to dynamically import localization from Library with speculative requests (#104)
+- Allow `i18n` module to dynamically import localization from Library with speculative requests. Remove `addLibrarySource` method from `i18n` module (#104)
 
 ## 28.0.5
 
