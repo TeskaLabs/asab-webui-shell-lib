@@ -1,8 +1,17 @@
 # CHANGELOG for ASAB WebUI Shell
 
+## 28.1.0
+
+- Allow `i18n` module to dynamically import localization from Library with speculative requests. Remove `addLibrarySource` method from `i18n` module (#104)
+
+## 28.0.5
+
+- Update the print styling for table and markdown widgets (#105)
+
 ## 28.0.4
 
 - Add global react-calendar styles (#103)
+
 ## 28.0.3
 
 - Change title order in the browser's tab (#99)
