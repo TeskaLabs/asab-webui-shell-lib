@@ -29,17 +29,17 @@ export default function TenantDropdown() {
 
 	const hasSearch = displayTenants?.length >= 10; // Display search input if there is >= 10 tenants
 
-	useEffect(() => {
-		const subscribeDropdownExtensions = subscribe('TenantDropdown.dropdownExtensions.register!', ({ component } = {}) => {
+	useEffect(function subscribeDropdownExtensions() {
+		const unsubscribe = subscribe('TenantDropdown.dropdownExtensions.register!', ({ component } = {}) => {
 			if (typeof component === 'function') {
 				setDropdownExtensions([component]);
 			}
 		});
 		publish('TenantDropdown.dropdownExtensions.request!');
-		return () => subscribeDropdownExtensions();
+		return unsubscribe;
 	}, []);
 
-	useEffect(() => {
+	useEffect(function requestLmioTrexTenants() {
 		if (!isOpen) {
 			return;
 		}
