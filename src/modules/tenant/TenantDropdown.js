@@ -12,7 +12,7 @@ import {
 
 import './TenantDropdown.scss';
 
-export default function TenantDropdown({ app }) {
+export default function TenantDropdown() {
 	const { t } = useTranslation();
 	const { publish } = usePubSub();
 	const [isOpen, setIsOpen] = useState(false);
