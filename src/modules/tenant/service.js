@@ -117,5 +117,4 @@ export default class TenantService extends Service {
 		}
 		return currentTenant;
 	}
-
 }

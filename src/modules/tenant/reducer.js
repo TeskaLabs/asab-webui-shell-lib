@@ -4,7 +4,7 @@ import {types} from './actions';
 
 const initialState = {
 	tenants: [],
-	current: null,
+	current: null
 }
 
 export default function reducer(state = initialState, action) {
@@ -12,10 +12,9 @@ export default function reducer(state = initialState, action) {
 
 		case types.TENANTS_CHANGED:
 			return {
-				...state,
 				tenants: action.tenants_list,
 				current: action.current
-			};
+			}
 
 		default:
 			return state
