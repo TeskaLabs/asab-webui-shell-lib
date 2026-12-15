@@ -45,6 +45,15 @@ export default class I18nService extends Service {
 			escape: escapeHtmlMinimal,
 		};
 
+		// Re-render when Library overrides land via addResourceBundle (store "added").
+		// Default bindI18nStore is empty, so languageChanged alone would leave stale app strings
+		// until the next unrelated render after an async Library load.
+		config.react = {
+			...(config.react || {}),
+			bindI18n: config.react?.bindI18n ?? 'languageChanged',
+			bindI18nStore: config.react?.bindI18nStore || 'added removed',
+		};
+
 		this.Sources.push(async (language, namespace) => {
 			// This will load locales from the shell application `public/locales` folder
 			const response = await Axios.get(`locales/${language}/${namespace}.json`);
@@ -95,7 +104,17 @@ export default class I18nService extends Service {
 	async initialize() {
 		await this.i18n
 		await i18n.reloadResources();
+
+		i18n.on('languageChanged', async (language) => {
+			await this.loadLibraryLocalization(language);
+		});
+
 		this.App.removeSplashScreenRequestor(this);
+
+		// Trigger the load of the localization after the splash not to block the app initialization
+		setTimeout(() => {
+			this.loadLibraryLocalization(i18n.language);
+		}, 0);
 	}
 
 
@@ -104,49 +123,167 @@ export default class I18nService extends Service {
 	}
 
 	/*
-		Adds a library source for localization.
-		@param {string} path - The path in the library.
+		Loads one combined localization file per language from Library
 
-		Usage:
-			in the main.js file of the microfrontend application add the following line:
-			app.Services?.I18nService.addLibrarySource('path/to/localization');
-		
 		All available translations are merged and the priority/precedence (when there are duplicate keys) is the following:
 			1. Library
 			2. Microfrontend (src/locales)
 			3. Container (public/locales)
-	*/
-	addLibrarySource(path = '') {
-		const tenantService = this.App.Services.TenantService;
-		const basePath = path ? `/library/item/Localization/${path}` : `/library/item/Localization`;
 
-		if (!tenantService) {
-			console.warn('TenantService not available, skipping Library localization source.');
+		Library layout:
+			Localization/
+				en.json
+				cs.json
+				pl.json
+				...
+
+		Override rules (Library wins over app locales):
+			1. Nested path: same shape as locale JSON, overrides that path only
+			   { "Sidebar": { "Collapse": "Coll" } } >> Sidebar|Collapse
+			2. Flat string: overrides every matching string leaf in the bundle
+			   { "Collapse": "Coll" } >> Sidebar|Collapse, App1|Collapse, ...
+			3. If both apply to the same key then the nested path wins
+			   Flat strings are applied only in pass 1 (never re-merged in pass 2),
+			   so they cannot replace an existing object branch (e.g. Sidebar).
+
+		Runs automatically:
+			- after init for the current language
+			- on every language change (dropdown) for the selected language
+			→ GET /library/item/Localization/{language}.json
+	*/
+	async loadLibraryLocalization(language) {
+		if (!language) {
 			return;
 		}
 
-		this.Sources.push(async (language, namespace) => {
-			const currentTenant = tenantService.getCurrentTenant();
+		const tenantService = this.App?.Services?.TenantService;
+		const currentTenant = tenantService?.getCurrentTenant();
+		if (!currentTenant) {
+			console.warn('Tenant not available, skipping import of localization from Library.');
+			return;
+		}
 
-			if (!currentTenant) {
-				console.debug('Current tenant not available, skipping Library localization source.');
-				return {};
+		try {
+			const ASABLibraryAPI = this.App.axiosCreate('asab-library');
+			const response = await ASABLibraryAPI.get(
+				`/library/item/Localization/${language}.json`,
+				{
+					params: {
+						tenant: currentTenant,
+						optimistic: true, // optimistic: true is a speculative param which returns 200 even if the file is not found
+					},
+					timeout: 10000, // Bound the wait so a hung Library connection cannot stall splash / language switch
+					headers: {
+						'X-Networking-Indicator': 'off',
+					},
+				}
+			);
+
+			const data = response.data;
+			if (!data || typeof data !== 'object' || Array.isArray(data)) {
+				return;
 			}
 
-			try {
-				const ASABLibraryAPI = this.App.axiosCreate('asab-library');
-				const response = await ASABLibraryAPI.get(
-					`${basePath}/${language}/${namespace}.json`,
-					{
-						params: { tenant: currentTenant }
-					}
-				);
+			// Translations from Library have the highest priority
+			const defaultNS = i18n.options.defaultNS;
+			const namespace = Array.isArray(defaultNS) ? defaultNS[0] : (defaultNS || 'translation');
 
-				return response.data;
-			} catch (error) {
-				console.error(`Failed to load localization from Library for ${language}/${namespace}:`, error.message);
-				return {};
+			const nested = pickNestedLibraryEntries(data);
+
+			// 1. Flat string overrides: every matching string leaf (only place flats are applied)
+			const patch = buildGlobalOverridesPatch(i18n.getResourceBundle(language, namespace), data);
+			if (patch !== null) {
+				// Silent only if nested merge will emit "added", else it would notify react and cause re-render
+				i18n.addResourceBundle(language, namespace, patch, true, true, {
+					silent: nested !== null,
+					skipCopy: true,
+				});
 			}
-		});
+
+			// 2. Nested path overrides only: exclude flat strings so i18next overwrite cannot replace an object branch with a string
+			if (nested !== null) {
+				i18n.addResourceBundle(language, namespace, nested, true, true, { skipCopy: true });
+			}
+		} catch (_) {
+			// Ignore errors as it does not need to be thrown
+		}
 	}
+}
+
+/*
+	Top-level non-string entries from the Library file (path-shaped overrides).
+	Flat strings are excluded
+*/
+function pickNestedLibraryEntries(library) {
+	let nested = null;
+
+	for (const key of Object.keys(library)) {
+		const value = library[key];
+		if (typeof value === 'string') {
+			continue;
+		}
+		if (nested === null) {
+			nested = {};
+		}
+		nested[key] = value;
+	}
+
+	return nested;
+}
+
+/*
+	Global Library overrides: top-level STRING keys of the Library file override
+	every string leaf with the same key name anywhere in the existing bundle.
+	Returns a sparse patch (only changed paths) or null when nothing matches.
+	Read-only with respect to `bundle` (does not mutate shared locale modules).
+*/
+function buildGlobalOverridesPatch(bundle, library) {
+	if (!bundle) {
+		return null;
+	}
+
+	let overrides = null;
+	for (const key of Object.keys(library)) {
+		const value = library[key];
+		if (typeof value === 'string') {
+			if (overrides === null) {
+				overrides = new Map();
+			}
+			overrides.set(key, value);
+		}
+	}
+
+	if (overrides === null) {
+		return null;
+	}
+
+	return collectOverrides(bundle, overrides);
+}
+
+function collectOverrides(node, overrides) {
+	let patch = null;
+
+	for (const key of Object.keys(node)) {
+		const value = node[key];
+
+		if (typeof value === 'string') {
+			const override = overrides.get(key);
+			if (override !== undefined && override !== value) {
+				if (patch === null) {
+					patch = {};
+				}
+				patch[key] = override;
+			}
+		} else if (value !== null && typeof value === 'object' && !Array.isArray(value)) {
+			const nested = collectOverrides(value, overrides);
+			if (nested !== null) {
+				if (patch === null) {
+					patch = {};
+				}
+				patch[key] = nested;
+			}
+		}
+	}
+
+	return patch;
 }
