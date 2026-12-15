@@ -35,7 +35,6 @@ export default function TenantDropdown() {
 				setDropdownExtensions([component]);
 			}
 		});
-		publish('TenantDropdown.dropdownExtensions.request!');
 		return unsubscribe;
 	}, []);
 
@@ -44,6 +43,7 @@ export default function TenantDropdown() {
 			return;
 		}
 
+		publish('TenantDropdown.dropdownExtensions.request!');
 		publish('LmioTrex.tenants.request!');
 	}, [isOpen]);
 
