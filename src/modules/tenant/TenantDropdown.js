@@ -19,10 +19,10 @@ export default function TenantDropdown({ app }) {
 	const [searchInput, setSearchInput] = useState('');
 	const current = useAppSelector(state => state?.tenant?.current);
 	const authTenants = useAppSelector(state => state?.tenant?.tenants) ?? [];
-	const trexTenants = useAppSelector(state => state?.trex?.tenantIds) ?? [];
+	const trexTenants = useAppSelector(state => state?.trex?.tenants) ?? [];
 	const dropdownExtensions = useAppSelector(state => state?.tenant?.dropdownExtensions) ?? [];
 
-	// Display list = deduped union of state.tenant.tenants (auth) and state.trex.tenantIds, sorted for UI.
+	// Display list = deduped union of state.tenant.tenants (auth) and state.trex.tenants, sorted for UI.
 	const displayTenants = useMemo(() => (
 		[...new Set([...authTenants, ...trexTenants])].sort((a, b) => a.localeCompare(b))
 	), [authTenants, trexTenants]);
