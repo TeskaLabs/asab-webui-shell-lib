@@ -14,13 +14,13 @@ import './TenantDropdown.scss';
 
 export default function TenantDropdown() {
 	const { t } = useTranslation();
-	const { publish } = usePubSub();
+	const { publish, subscribe } = usePubSub();
 	const [isOpen, setIsOpen] = useState(false);
 	const [searchInput, setSearchInput] = useState('');
+	const [dropdownExtensions, setDropdownExtensions] = useState([]);
 	const current = useAppSelector(state => state?.tenant?.current);
 	const authTenants = useAppSelector(state => state?.tenant?.tenants) ?? [];
 	const trexTenants = useAppSelector(state => state?.trex?.tenants) ?? [];
-	const dropdownExtensions = useAppSelector(state => state?.tenant?.dropdownExtensions) ?? [];
 
 	// Display list = deduped union of state.tenant.tenants (auth) and state.trex.tenants, sorted for UI.
 	const displayTenants = useMemo(() => (
@@ -28,6 +28,16 @@ export default function TenantDropdown() {
 	), [authTenants, trexTenants]);
 
 	const hasSearch = displayTenants?.length >= 10; // Display search input if there is >= 10 tenants
+
+	useEffect(() => {
+		const subscribeDropdownExtensions = subscribe('TenantDropdown.dropdownExtensions.register!', ({ component } = {}) => {
+			if (typeof component === 'function') {
+				setDropdownExtensions([component]);
+			}
+		});
+		publish('TenantDropdown.dropdownExtensions.request!');
+		return () => subscribeDropdownExtensions();
+	}, []);
 
 	useEffect(() => {
 		if (!isOpen) {

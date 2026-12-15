@@ -9,7 +9,6 @@ export default class TenantService extends Service {
 		super(app, name);
 		// Tenant data cache
 		this.TenantDataCache = {};
-		this.dropdownExtensions = [];
 	}
 
 	async initialize() {
@@ -119,19 +118,4 @@ export default class TenantService extends Service {
 		return currentTenant;
 	}
 
-	/*
-		Register optional React UI extensions from product / federated MFEs (shell renders them).
-		Stored in Redux state.tenant.dropdownExtensions; primary consumer is TenantDropdown today.
-	*/
-	registerDropdownExtension(component) {
-		if (component == null || typeof component !== 'function') {
-			return;
-		}
-
-		this.dropdownExtensions.push(component);
-		this.App?.AppStore?.dispatch?.({
-			type: types.TENANT_DROPDOWN_EXT_CHANGED,
-			dropdownExtensions: [...this.dropdownExtensions],
-		});
-	}
 }
