@@ -9,9 +9,9 @@
 
 	.react-calendar__tile--active {
 		&:enabled:is(:focus, :hover) {
-			background: var(--royal-blue);
+			background: var(--bs-primary);
 		}
-		background: var(--royal-blue);
+		background: var(--bs-primary);
 	}
 
 	.react-calendar__navigation {
@@ -28,13 +28,3 @@
 	}
 }
 
-[data-bs-theme=dark] {
-	.react-calendar {
-		.react-calendar__tile--active {
-			&:enabled:is(:focus, :hover) {
-				background: var(--soft-sky-blue);
-			}
-			background: var(--soft-sky-blue);
-		}
-	}
-}
