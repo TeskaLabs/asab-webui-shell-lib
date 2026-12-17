@@ -8,7 +8,10 @@
 	}
 
 	.react-calendar__tile--active {
-		background: #006edc;
+		&:enabled:is(:focus, :hover) {
+			background: var(--bs-primary);
+		}
+		background: var(--bs-primary);
 	}
 
 	.react-calendar__navigation {
@@ -24,3 +27,4 @@
 		}
 	}
 }
+
