@@ -49,9 +49,9 @@ export default function TenantDropdown() {
 		return subscription;
 	}, []);
 
-	// Ask for dropdown menu extensions on mount.
-	useEffect(function requestDropdownExtensions() {
-		publish('TenantDropdown.plugins.request!');
+	// Ask for dropdown menu plugins on mount.
+	useEffect(function requestDropdownMenuPlugins() {
+		publish('Trex.plugins.request!');
 	}, []);
 
 	// Ask Trex for tenant IDs when the menu opens.
