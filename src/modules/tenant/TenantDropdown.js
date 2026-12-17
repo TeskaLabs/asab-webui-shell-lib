@@ -20,7 +20,7 @@ export default function TenantDropdown() {
 	const [dropdownExtensions, setDropdownExtensions] = useState([]);
 	const current = useAppSelector(state => state?.tenant?.current);
 	const authTenants = useAppSelector(state => state?.tenant?.tenants) ?? [];
-	const trexTenants = useAppSelector(state => state?.trex?.tenants) ?? [];
+	const [trexTenants, setTrexTenants] = useState([]);
 
 	// Display list = deduped union of state.tenant.tenants (auth) and state.trex.tenants, sorted for UI.
 	const displayTenants = useMemo(() => (
@@ -30,21 +30,30 @@ export default function TenantDropdown() {
 	const hasSearch = displayTenants?.length >= 10; // Display search input if there is >= 10 tenants
 
 	useEffect(function subscribeDropdownExtensions() {
-		const unsubscribe = subscribe('TenantDropdown.dropdownExtensions.register!', ({ component } = {}) => {
+		const subscription = subscribe('TenantDropdown.dropdownExtensions.register!', ({ component } = {}) => {
 			if (typeof component === 'function') {
 				setDropdownExtensions([component]);
 			}
 		});
-		return unsubscribe;
+		return subscription;
 	}, []);
 
-	useEffect(function requestLmioTrexTenants() {
+	useEffect(function subscribeTrexTenantsLoaded() {
+		const subscription = subscribe('Trex.tenants.loaded!', ({ tenants } = {}) => {
+			if (Array.isArray(tenants)) {
+				setTrexTenants(tenants);
+			}
+		});
+		return subscription;
+	}, []);
+
+	useEffect(function requestTrexTenants() {
 		if (!isOpen) {
 			return;
 		}
 
 		publish('TenantDropdown.dropdownExtensions.request!');
-		publish('LmioTrex.tenants.request!');
+		publish('Trex.tenants.request!');
 	}, [isOpen]);
 
 	const toggle = () => {
