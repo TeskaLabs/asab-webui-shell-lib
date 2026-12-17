@@ -49,13 +49,17 @@ export default function TenantDropdown() {
 		return subscription;
 	}, []);
 
-	// Ask Trex (and any other listeners) for tenant IDs and dropdown menu plugins when the menu opens.
+	// Ask for dropdown menu extensions on mount.
+	useEffect(function requestDropdownExtensions() {
+		publish('TenantDropdown.dropdownExtensions.request!');
+	}, []);
+
+	// Ask Trex for tenant IDs when the menu opens.
 	useEffect(function requestTrexTenants() {
 		if (!isOpen) {
 			return;
 		}
 
-		publish('TenantDropdown.dropdownExtensions.request!');
 		publish('Trex.tenants.request!');
 	}, [isOpen]);
 
