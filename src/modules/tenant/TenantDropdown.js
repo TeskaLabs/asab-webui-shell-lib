@@ -29,6 +29,7 @@ export default function TenantDropdown() {
 
 	const hasSearch = displayTenants?.length >= 10; // Display search input if there is >= 10 tenants
 
+	// Subscribe to dropdown menu extensions (e.g. Trex tenant creation dropdown item)
 	useEffect(function subscribeDropdownExtensions() {
 		const subscription = subscribe('TenantDropdown.dropdownExtensions.register!', ({ component } = {}) => {
 			if (typeof component === 'function') {
@@ -38,6 +39,7 @@ export default function TenantDropdown() {
 		return subscription;
 	}, []);
 
+	// Subscribe to Trex tenants loaded event to update the list of Trex tenants.
 	useEffect(function subscribeTrexTenantsLoaded() {
 		const subscription = subscribe('Trex.tenants.loaded!', ({ tenants } = {}) => {
 			if (Array.isArray(tenants)) {
@@ -47,6 +49,7 @@ export default function TenantDropdown() {
 		return subscription;
 	}, []);
 
+	// Ask Trex (and any other listeners) for tenant IDs and dropdown menu plugins when the menu opens.
 	useEffect(function requestTrexTenants() {
 		if (!isOpen) {
 			return;
