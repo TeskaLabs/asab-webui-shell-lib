@@ -9,8 +9,6 @@ import {
 	Card, CardHeader, CardBody,
 } from 'reactstrap';
 
-import './AboutScreen.scss';
-
 function AboutScreen(props) {
 	const [ brandImage, setBrandImage ] = useState(undefined);
 	const theme = useAppSelector(state => state.theme);
@@ -133,7 +131,7 @@ function ApplicationManifestsCard({ app }) {
 	const columns = [
 		{
 			title: t('General|Name'),
-			colStyle: { width: '33%' },
+			thStyle: { width: 'auto' },
 			render: ({ row }) => {
 				const label = row.displayName ?? row.id;
 				return (
@@ -145,7 +143,7 @@ function ApplicationManifestsCard({ app }) {
 		},
 		{
 			title: 'Tag', // No need to translate
-			colStyle: { width: '33%' },
+			thStyle: { width: '12rem' },
 			render: ({ row }) => {
 				const tag = row.version ?? '';
 				return (
@@ -157,7 +155,7 @@ function ApplicationManifestsCard({ app }) {
 		},
 		{
 			title: t('AboutCard|Built at'),
-			colStyle: { width: '33%' },
+			thStyle: { width: '10rem' },
 			render: ({ row }) => {
 				const builtAt = row.created_at;
 				return (
@@ -171,7 +169,7 @@ function ApplicationManifestsCard({ app }) {
 
 	const Header = () => (
 		<div className="flex-fill">
-			<h3>{t('AboutCard|Application versions')}</h3>
+			<h3>{t('AboutCard|WebUI Application Versions')}</h3>
 		</div>
 	);
 

@@ -10,9 +10,11 @@
 		}
 
 	Missing optional fields are silent; wrong types log a warning. displayName falls back to id;
-	version and created_at are stored as undefined when not a valid string. Entries without a
+	version and 	created_at are stored as undefined when not a valid string. Entries without a
 	valid non-empty id are not registered.
 */
+
+import MOCK_MANIFEST_ENTRIES from './manifestRegistryMockData.js';
 
 // Manifest string field: trimmed string, or undefined if missing/invalid (warns on invalid type).
 function parseManifestString(value) {
@@ -60,5 +62,12 @@ export class ManifestRegistry {
 
 	list() {
 		return [...this.manifests.values()].sort((a, b) => a.displayName.localeCompare(b.displayName));
+	}
+
+	/** Development-only sample apps for About / DataTable UI testing. */
+	registerMockManifests() {
+		for (const entry of MOCK_MANIFEST_ENTRIES) {
+			this.register(entry);
+		}
 	}
 }
