@@ -68,10 +68,6 @@ class Application extends Component {
 		this.Router = new Router(this);
 		this.Navigation = new Navigation(this);
 		this.Manifest = new ManifestRegistry(this);
-		// Webpack replaces process.env.NODE_ENV; do not gate on `typeof process` (no `process` in browser).
-		if (process.env.NODE_ENV !== 'production') {
-			this.Manifest.registerMockManifests();
-		}
 
 		this.SplashscreenRequestors = new Set(); // If not empty, the splash screen will be rendered
 		this.AxiosInterceptors = new Set();
