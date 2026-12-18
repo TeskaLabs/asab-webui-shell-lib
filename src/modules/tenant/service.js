@@ -9,6 +9,21 @@ export default class TenantService extends Service {
 		super(app, name);
 		// Tenant data cache
 		this.TenantDataCache = {};
+		this._dropdownMenuPlugins = [];
+	}
+
+	/*
+		Register extra items in the tenant dropdown menu (e.g. product-specific actions from a federated MFE).
+
+		const tenantService = app.locateService('TenantService');
+		tenantService.addDropdownMenuPlugin(MyDropdownItem);
+	*/
+	addDropdownMenuPlugin(component) {
+		this._dropdownMenuPlugins.push(component);
+		this.App?.AppStore?.dispatch?.({
+			type: types.DROPDOWN_MENU_PLUGINS,
+			dropdownMenuPlugins: this._dropdownMenuPlugins,
+		});
 	}
 
 	async initialize() {

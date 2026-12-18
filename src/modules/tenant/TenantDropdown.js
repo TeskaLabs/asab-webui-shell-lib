@@ -17,9 +17,9 @@ export default function TenantDropdown() {
 	const { publish, subscribe } = usePubSub();
 	const [isOpen, setIsOpen] = useState(false);
 	const [searchInput, setSearchInput] = useState('');
-	const [dropdownMenuPlugins, setDropdownMenuPlugins] = useState([]);
 	const current = useAppSelector(state => state?.tenant?.current);
 	const authTenants = useAppSelector(state => state?.tenant?.tenants);
+	const dropdownMenuPlugins = useAppSelector(state => state?.tenant?.dropdownMenuPlugins ?? []);
 	const [trexTenants, setTrexTenants] = useState([]);
 
 	// Display list = deduped union of state.tenant.tenants (auth) and Trex pub/sub tenant IDs, sorted for UI.
@@ -29,16 +29,6 @@ export default function TenantDropdown() {
 
 	const hasSearch = displayTenants?.length >= 10; // Display search input if there is >= 10 tenants
 
-	// Subscribe to dropdown menu plugins (e.g. Trex tenant creation dropdown item)
-	useEffect(function subscribeDropdownMenuPlugins() {
-		const subscription = subscribe('Trex.plugins.register!', ({ component } = {}) => {
-			if (typeof component === 'function') {
-				setDropdownMenuPlugins([component]);
-			}
-		});
-		return subscription;
-	}, []);
-
 	// Subscribe to Trex tenants loaded event to update the list of Trex tenants.
 	useEffect(function subscribeTrexTenantsLoaded() {
 		const subscription = subscribe('Trex.tenants.loaded!', ({ tenants } = {}) => {
@@ -47,11 +37,6 @@ export default function TenantDropdown() {
 			}
 		});
 		return subscription;
-	}, []);
-
-	// Ask for dropdown menu plugins on mount.
-	useEffect(function requestDropdownMenuPlugins() {
-		publish('Trex.plugins.request!');
 	}, []);
 
 	// Ask Trex for tenant IDs when the menu opens.
@@ -115,8 +100,8 @@ export default function TenantDropdown() {
 					)}
 					{dropdownMenuPlugins.length > 0 && (
 						<div className={`tenant-dropdown-additional${displayTenants?.length > 0 ? ' pt-2 mt-1 border-top' : ''}`}>
-							{dropdownMenuPlugins.map((Component, i) => (
-								<Component key={i} />
+							{dropdownMenuPlugins.map((item, i) => (
+								<item.component key={i} />
 							))}
 						</div>
 					)}
