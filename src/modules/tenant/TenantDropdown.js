@@ -19,7 +19,7 @@ export default function TenantDropdown() {
 	const [searchInput, setSearchInput] = useState('');
 	const [dropdownMenuPlugins, setDropdownMenuPlugins] = useState([]);
 	const current = useAppSelector(state => state?.tenant?.current);
-	const authTenants = useAppSelector(state => state?.tenant?.tenants) ?? [];
+	const authTenants = useAppSelector(state => state?.tenant?.tenants);
 	const [trexTenants, setTrexTenants] = useState([]);
 
 	// Display list = deduped union of state.tenant.tenants (auth) and Trex pub/sub tenant IDs, sorted for UI.
