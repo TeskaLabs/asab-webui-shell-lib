@@ -4,10 +4,10 @@
 	displayName values match each app’s webpack.build.js createManifest().
 */
 const MOCK_MANIFEST_ENTRIES = [
-	{ id: 'mock_lmio_webui', displayName: 'LogMan.io WebUI', version: 'v26.12-alpha1', created_at: '2026-03-10T08:15:00.000Z' },
-	{ id: 'mock_seacat_pki_webui', displayName: 'SeaCat PKI WebUI', version: 'v25.48-alpha77', created_at: '2026-03-09T14:22:11.000Z' },
+	{ id: 'mock_lmio_webui', displayName: 'LogMan.io WebUI', version: 'v26.12-alpha1', created_at: '2026-03-10T08:15:00.000Z', kind: 'host' },
+	{ id: 'mock_seacat_pki_webui', displayName: 'SeaCat PKI WebUI', version: 'v25.48-alpha77', created_at: '2026-03-09T14:22:11.000Z', kind: 'host' },
 	{ id: 'mock_seacat_auth_webui', displayName: 'SeaCat Auth WebUI', version: 'v25.46-alpha12', created_at: '2026-03-09T12:01:33.000Z' },
-	{ id: 'mock_seacat_admin_webui', displayName: 'SeaCat Admin WebUI', version: 'v25.45-alpha3', created_at: '2026-03-09T10:30:00.000Z' },
+	{ id: 'mock_seacat_admin_webui', displayName: 'SeaCat Admin WebUI', version: 'v25.45-alpha3', created_at: '2026-03-09T10:30:00.000Z', kind: 'container' },
 	{ id: 'mock_seacat_account_webui', displayName: 'SeaCat Account WebUI', version: 'v24.08-alpha2', created_at: '2026-03-02T12:40:00.000Z' },
 	{ id: 'mock_lmio_observability_webui', displayName: 'LogMan.io Observability WebUI', version: 'v24.40-alpha3', created_at: '2026-03-08T18:45:00.000Z' },
 	{ id: 'mock_lmio_parser_builder_webui', displayName: 'LogMan.io Parser Builder WebUI', version: 'v24.33-alpha1', created_at: '2026-03-07T11:00:00.000Z' },

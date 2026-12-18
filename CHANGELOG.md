@@ -3,6 +3,7 @@
 ## 28.2.0
 
 - Add `Application.Manifest` so microfrontends can register build-time metadata, and About screen can display it (#95)
+
 ## 28.1.1
 
 - Replace default active-tile colors in react-calendar with custom colors (#106)

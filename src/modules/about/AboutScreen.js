@@ -115,6 +115,18 @@ function AboutInfoRow() {
 	);
 }
 
+function manifestKindIcon(kind) {
+	if (kind === 'host') {
+		return { className: 'bi-box-fill', labelKey: 'AboutCard|Host application' };
+	}
+
+	if (kind === 'container') {
+		return { className: 'bi-box', labelKey: 'AboutCard|Container application' };
+	}
+
+	return null;
+}
+
 function ApplicationManifestsCard({ app }) {
 	const { t } = useTranslation();
 	const manifests = app.Manifest.list();
@@ -134,9 +146,16 @@ function ApplicationManifestsCard({ app }) {
 			thStyle: { width: 'auto' },
 			render: ({ row }) => {
 				const label = row.displayName ?? row.id;
+				const icon = manifestKindIcon(row.kind);
 				return (
-					<div className="fw-semibold text-truncate" title={label}>
-						{label}
+					<div className="fw-semibold text-truncate d-flex gap-2" title={label}>
+						{icon ? (
+							<i
+								className={`bi ${icon.className} text-body-secondary`}
+								title={t(icon.labelKey)}
+							/>
+						) : null}
+						<span className="text-truncate">{label}</span>
 					</div>
 				);
 			},
