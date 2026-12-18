@@ -36,6 +36,7 @@ import ApplicationRouter from './Router/ApplicationRouter';
 
 import SuspenseScreen from '../screens/SuspenseScreen';
 import { OfflineIndication } from '../modules/attentionrequired/components/OfflineIndication.jsx';
+import { ManifestRegistry } from './Manifest/ManifestRegistry.js';
 
 import './Application.scss';
 
@@ -66,6 +67,7 @@ class Application extends Component {
 
 		this.Router = new Router(this);
 		this.Navigation = new Navigation(this);
+		this.Manifest = new ManifestRegistry(this);
 
 		this.SplashscreenRequestors = new Set(); // If not empty, the splash screen will be rendered
 		this.AxiosInterceptors = new Set();
