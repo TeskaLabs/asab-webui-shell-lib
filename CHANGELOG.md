@@ -1,5 +1,9 @@
 # CHANGELOG for ASAB WebUI Shell
 
+## 28.1.1
+
+- Replace default active-tile colors in react-calendar with custom colors (#106)
+
 ## 28.1.0
 
 - Allow `i18n` module to dynamically import localization from Library with speculative requests. Remove `addLibrarySource` method from `i18n` module (#104)
